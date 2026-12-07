@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Pagos — EPS Eco Peñalver C.A.</title>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cliente Oficial Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    @keyframes blob {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(30px, -20px) scale(1.08); }
+      66% { transform: translate(-20px, 25px) scale(0.95); }
+    }
+    .animate-blob-10 {
+      animation: blob 10s infinite ease-in-out;
+    }
+    .animate-blob-12 {
+      animation: blob 12s infinite ease-in-out;
+      animation-delay: 3s;
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(28px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes fadeQuick {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-quick {
+      animation: fadeQuick 0.18s ease-out forwards;
+    }
+
+    select option {
+      background-color: #1c1917;
+      color: #f5f5f4;
+    }
+
+    .glass-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .glass-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb {
+      background: rgba(110, 231, 183, 0.25);
+      border-radius: 9999px;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-document-root, #print-document-root * { visibility: visible !important; }
+      #print-document-root {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: 0 !important;
+        padding: 28px !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+      }
+      #print-document-root .print-dark-text { color: #111827 !important; }
+      #print-document-root .print-muted-text { color: #4b5563 !important; }
+      #print-document-root .print-border { border-color: #d1d5db !important; }
+      #print-document-root .print-box {
+        background-color: #f9fafb !important;
+        border-color: #d1d5db !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-stone-100 overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- FONDO OSCURO FIJO Y 3 ORBES DE LUZ ANIMADOS -->
+  <div class="fixed inset-0 -z-10 bg-gradient-to-br from-[#022c22] via-[#1c1917] to-[#042f2e] overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="absolute -top-16 -left-16 w-80 h-80 rounded-full bg-emerald-500/30 blur-3xl animate-blob-10"></div>
+    <div class="absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-teal-400/25 blur-3xl animate-blob-12"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-emerald-300/15 blur-3xl"></div>
+  </div>
+
+  <!-- Contenedor General -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-24 md:pb-10">
+
+    <!-- CABECERA INSTITUCIONAL MINIMALISTA -->
+    <header class="w-full max-w-5xl mx-auto mb-5 sm:mb-7 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+          <img src="logoecopeñalver.jpg" alt="EPS Eco Peñalver C.A."
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div style="display:none" class="w-full h-full items-center justify-center bg-emerald-500/20 text-emerald-300 font-black text-sm tracking-tighter">
+            EP
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm sm:text-base font-black tracking-tight text-white truncate">EPS Eco Peñalver C.A.</span>
+            <span class="text-[10px] sm:text-[11px] font-semibold text-stone-300 px-2 py-0.5 rounded-full bg-white/10 border border-white/15">RIF G-20013087-3</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-stone-300 font-light truncate">Portal de Pagos — Municipio Fernando de Peñalver</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <div id="cloud-sync-pill" title="Sincronizado en tiempo real con EPS Eco Peñalver"
+          class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-stone-300">
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span id="cloud-sync-text" class="hidden sm:inline">Conectando...</span>
+        </div>
+
+        <div title="Tasa oficial TCMMV-BCV sincronizada desde Administración"
+          class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-emerald-200">
+          <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v12" />
+            <path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-3-1.5" />
+          </svg>
+          <span id="header-rate-label">TCMMV-BCV: Bs. 68,50</span>
+        </div>
+
+        <button id="btn-logout" type="button" onclick="logout()"
+          class="hidden min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-stone-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+          </svg>
+          <span>Salir</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TARJETA PRINCIPAL GLASSMORPHISM -->
+    <main class="w-full max-w-5xl mx-auto flex-1 flex flex-col justify-center">
+      <div class="relative bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl sm:rounded-[2.5rem] shadow-[0_30px_70px_rgba(0,0,0,0.45)] p-4 sm:p-8 md:p-10 animate-fade-in-up">
+        <div class="pointer-events-none absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-emerald-300/70 to-transparent" aria-hidden="true"></div>
+
+        <!-- VISTA 1: ACCESO Y REGISTRO DE CONTRIBUYENTES -->
+        <section id="view-auth" class="max-w-xl mx-auto py-2">
+          <div class="text-center mb-6 sm:mb-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-widest text-emerald-300 mb-3">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>Ordenanza Municipal 2026</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-md">
+              Portal de <span class="text-emerald-300">Contribuyentes</span>
+            </h1>
+            <p class="mt-2.5 text-xs sm:text-sm font-light leading-relaxed text-stone-200 max-w-md mx-auto">
+              Gestiona tu estado de cuenta de aseo urbano, reporta transferencias bancarias y descarga tus comprobantes oficiales.
+            </p>
+          </div>
+
+          <!-- Pestañas Acceso / Registro -->
+          <div class="grid grid-cols-2 p-1 rounded-full bg-stone-950/40 border border-white/15 mb-6">
+            <button id="tab-login" type="button" onclick="switchAuthTab('login')"
+              class="min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition bg-white/15 text-white border border-white/20 cursor-pointer">
+              Iniciar Sesión
+            </button>
+            <button id="tab-register" type="button" onclick="switchAuthTab('register')"
+              class="min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-semibold transition text-stone-300 hover:text-white cursor-pointer">
+              Registrar Cuenta
+            </button>
+          </div>
+
+          <!-- FORMULARIO: INICIAR SESIÓN -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label for="login-rif" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Cédula o RIF</label>
+              <input id="login-rif" type="text" required placeholder="Ej. J-40123456-7 o V-18597639"
+                class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60 transition" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="login-pass" class="block text-xs font-semibold uppercase tracking-wider text-stone-300">Contraseña</label>
+                <button type="button" onclick="openRecoveryModal()" class="text-xs font-medium text-emerald-300 hover:text-emerald-200 underline underline-offset-4 cursor-pointer">
+                  ¿Olvidaste tu contraseña o usuario?
+                </button>
+              </div>
+              <input id="login-pass" type="password" required placeholder="Ingresa tu contraseña"
+                class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60 transition" />
+            </div>
+
+            <div id="login-error" class="hidden text-xs text-amber-200 bg-amber-400/20 border border-amber-300/40 rounded-xl px-4 py-3"></div>
+
+            <div class="pt-1">
+              <button id="btn-submit-login" type="submit"
+                class="w-full min-h-[48px] py-3 px-6 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-sm shadow-[0_10px_30px_rgba(16,185,129,0.45)] hover:from-emerald-400 hover:to-teal-300 hover:scale-[1.02] transition cursor-pointer">
+                Ingresar al Portal
+              </button>
+            </div>
+          </form>
+
+          <!-- FORMULARIO: REGISTRAR CONTRIBUYENTE -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="reg-prefix" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Tipo</label>
+                <select id="reg-prefix" onchange="checkMunicipalPadron()" required
+                  class="w-full min-h-[46px] px-3.5 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60">
+                  <option value="V">V — Venezolano</option>
+                  <option value="E">E — Extranjero</option>
+                  <option value="J">J — Jurídico</option>
+                  <option value="G">G — Gubernamental</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="reg-rif-num" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Número de Cédula o RIF</label>
+                <input id="reg-rif-num" type="text" required placeholder="Ej. 40123456-7" onblur="checkMunicipalPadron()"
+                  class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+              </div>
+            </div>
+
+            <div id="padron-detect-banner" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-xs text-emerald-200 flex items-start gap-2.5">
+              <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <div>
+                <p class="font-bold text-emerald-100">RIF encontrado en el Padrón Municipal</p>
+                <p class="text-emerald-200/90 mt-0.5" id="padron-detect-detail">Se vinculará automáticamente su historial oficial de pagos y mensualidades.</p>
+              </div>
+            </div>
+
+            <div id="new-user-info-banner" class="p-3 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-300 leading-relaxed">
+              Si eres un <strong class="text-white">nuevo contribuyente</strong>, tu cuenta iniciará con <strong class="text-emerald-300">Bs. 0,00 de deuda vencida</strong> y tu primera mensualidad exigible comenzará a partir del mes siguiente.
+            </div>
+
+            <div>
+              <label for="reg-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Razón Social o Nombre Completo</label>
+              <input id="reg-name" type="text" required placeholder="Ej. Comercializadora Puerto Píritu C.A."
+                class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+            </div>
+
+            <!-- SELECTOR GLASS PERSONALIZADO DE CLASIFICACIÓN FISCAL -->
+            <div class="relative" id="custom-class-wrapper">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">
+                Clasificación Fiscal (Reforma Ordenanza 2026)
+              </label>
+              <input type="hidden" id="reg-class-code" value="" />
+              <button type="button" id="class-trigger-btn" onclick="toggleClassDropdown()"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 hover:border-emerald-400/50 text-left flex items-center justify-between gap-3 transition cursor-pointer">
+                <div class="min-w-0">
+                  <span id="class-selected-label" class="block text-sm text-stone-400 truncate">Selecciona tu clasificación según la Ordenanza...</span>
+                  <span id="class-selected-sub" class="hidden text-[11px] text-emerald-300 font-medium mt-0.5"></span>
+                </div>
+                <svg class="w-4 h-4 text-stone-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <div id="class-dropdown-panel" class="hidden mt-2 rounded-2xl bg-stone-950/95 backdrop-blur-xl border border-white/20 shadow-2xl overflow-hidden animate-fade-quick">
+                <div id="class-tooltip-box" class="hidden p-4 bg-emerald-950/80 border-b border-emerald-300/30 animate-fade-quick">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p id="tt-sector" class="text-[10px] font-bold uppercase tracking-widest text-emerald-300"></p>
+                      <h4 id="tt-title" class="text-xs sm:text-sm font-black text-white mt-0.5"></h4>
+                    </div>
+                    <span id="tt-rate" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200"></span>
+                  </div>
+                  <p id="tt-desc" class="mt-2 text-xs text-stone-200 font-light leading-relaxed"></p>
+                  <p id="tt-bs" class="mt-2 text-[11px] font-semibold text-emerald-300"></p>
+                </div>
+                <div id="class-options-list" class="max-h-72 overflow-y-auto glass-scroll p-2 space-y-2"></div>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-address" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Sector / Dirección en Peñalver</label>
+              <input id="reg-address" type="text" required placeholder="Ej. Casco Central, Calle Bolívar, Puerto Píritu"
+                class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Teléfono</label>
+                <input id="reg-phone" type="tel" required placeholder="Ej. 0414-0000000"
+                  class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+              </div>
+              <div>
+                <label for="reg-email" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Correo Electrónico</label>
+                <input id="reg-email" type="email" required placeholder="correo@ejemplo.com"
+                  class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-pass" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Contraseña de Acceso</label>
+              <input id="reg-pass" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+                class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+            </div>
+
+            <div id="register-error" class="hidden text-xs text-amber-200 bg-amber-400/20 border border-amber-300/40 rounded-xl px-4 py-3"></div>
+
+            <div class="pt-1">
+              <button id="btn-submit-register" type="submit"
+                class="w-full min-h-[48px] py-3 px-6 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-sm shadow-[0_10px_30px_rgba(16,185,129,0.45)] hover:from-emerald-400 hover:to-teal-300 hover:scale-[1.02] transition cursor-pointer">
+                Crear Cuenta de Contribuyente
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VISTA 2: PORTAL AUTENTICADO -->
+        <section id="view-portal" class="hidden">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-white/15">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 truncate" id="user-class-label">Clasificación</p>
+              <h1 class="mt-1 text-xl sm:text-3xl font-black tracking-tight text-white truncate" id="user-name-label">Contribuyente</h1>
+              <p class="mt-1 text-xs text-stone-300 truncate" id="user-meta-label">RIF · Dirección</p>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-2 shrink-0" aria-label="Navegación principal">
+              <button id="desk-nav-dashboard" type="button" onclick="navigateTab('dashboard')"
+                class="min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition bg-white/15 text-white border border-white/25 cursor-pointer">
+                Estado de Cuenta
+              </button>
+              <button id="desk-nav-report" type="button" onclick="navigateTab('report')"
+                class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition bg-white/5 hover:bg-white/10 text-stone-300 border border-white/15 cursor-pointer">
+                Reportar Pago
+              </button>
+              <button id="desk-nav-history" type="button" onclick="navigateTab('history')"
+                class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition bg-white/5 hover:bg-white/10 text-stone-300 border border-white/15 cursor-pointer">
+                Historial
+              </button>
+            </nav>
+          </div>
+
+          <!-- SKELETONS DE CARGA -->
+          <div id="skeleton-container" class="hidden py-6 space-y-5" aria-busy="true">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="h-28 rounded-2xl animate-pulse bg-white/10 border border-white/10"></div>
+              <div class="h-28 rounded-2xl animate-pulse bg-white/10 border border-white/10"></div>
+              <div class="h-28 rounded-2xl animate-pulse bg-white/10 border border-white/10"></div>
+            </div>
+            <div class="h-24 rounded-2xl animate-pulse bg-white/10 border border-white/10"></div>
+            <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+              <div class="h-16 rounded-xl animate-pulse bg-white/10"></div>
+            </div>
+          </div>
+
+          <!-- MÓDULO A: ESTADO DE CUENTA Y SOLVENCIA -->
+          <div id="tab-dashboard" class="hidden pt-6 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 hover:bg-white/15 transition">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-300">Estatus Fiscal</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                    </svg>
+                  </div>
+                </div>
+                <div id="dash-status-badge"></div>
+                <p id="dash-status-desc" class="mt-2 text-xs text-stone-300 font-light"></p>
+              </div>
+
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 hover:bg-white/15 transition">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-300">Saldo Pendiente</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="14" x="2" y="5" rx="2" />
+                      <line x1="2" x2="22" y1="10" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <p id="dash-debt-amount" class="text-xl sm:text-2xl font-black tracking-tight text-white">Bs. 0,00</p>
+                <p id="dash-debt-sub" class="mt-1 text-xs text-stone-300 font-light">0 mensualidades vencidas</p>
+              </div>
+
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 hover:bg-white/15 transition">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-300">Tarifa Mensual</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" x2="8" y1="13" y2="13" />
+                      <line x1="16" x2="8" y1="17" y2="17" />
+                    </svg>
+                  </div>
+                </div>
+                <p id="dash-tariff-bs" class="text-xl sm:text-2xl font-black tracking-tight text-emerald-300">Bs. 0,00</p>
+                <p id="dash-tariff-tcmmv" class="mt-1 text-xs text-stone-300 font-light">0,00 TCMMV-BCV</p>
+              </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-white">Solvencia de Aseo Urbano (Art. 71 y 72)</h2>
+                  <p id="solvency-card-text" class="mt-1 text-xs text-stone-300 font-light leading-relaxed"></p>
+                </div>
+              </div>
+              <div id="solvency-card-action" class="shrink-0"></div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-white">Calendario de Mensualidades</h2>
+                  <p class="text-xs text-stone-300 font-light">Toca cualquier mes pendiente o próximo para reportar su transferencia.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="year-btn-2026" type="button" onclick="changeCalendarYear(2026)"
+                    class="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 transition cursor-pointer">2026</button>
+                  <button id="year-btn-2027" type="button" onclick="changeCalendarYear(2027)"
+                    class="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-stone-300 hover:bg-white/15 transition cursor-pointer">2027</button>
+                </div>
+              </div>
+
+              <div id="months-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-stone-300">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Pagado</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-300"></span> En verificación</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-300"></span> Pendiente</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-stone-400"></span> Próximo / Adelantable</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-stone-600"></span> No aplica</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÓDULO B: REPORTAR PAGO (SOLO TRANSFERENCIA) -->
+          <div id="tab-report" class="hidden pt-6 space-y-6">
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <h2 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Datos para Transferencia Bancaria</h2>
+                <span class="text-[11px] font-semibold text-emerald-300">Método único habilitado</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-xl bg-stone-950/40 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-stone-400">Banco Receptor</p>
+                    <p class="text-xs font-bold text-white truncate">Banco de Venezuela (0102)</p>
+                  </div>
+                  <button type="button" onclick="copyText('Banco de Venezuela', 'Banco copiado')"
+                    class="min-h-[34px] px-3 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 text-[11px] font-semibold text-emerald-200 transition shrink-0 cursor-pointer">Copiar</button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-stone-950/40 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-stone-400">Cuenta Corriente</p>
+                    <p class="text-xs font-bold text-white truncate">0102-0660-0100-00313564</p>
+                  </div>
+                  <button type="button" onclick="copyText('01020660010000313564', 'Número de cuenta copiado')"
+                    class="min-h-[34px] px-3 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 text-[11px] font-semibold text-emerald-200 transition shrink-0 cursor-pointer">Copiar</button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-stone-950/40 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-stone-400">Beneficiario</p>
+                    <p class="text-xs font-bold text-white truncate">EPS Eco Peñalver, C.A.</p>
+                  </div>
+                  <button type="button" onclick="copyText('EPS Eco Peñalver, C.A.', 'Beneficiario copiado')"
+                    class="min-h-[34px] px-3 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 text-[11px] font-semibold text-emerald-200 transition shrink-0 cursor-pointer">Copiar</button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-stone-950/40 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-stone-400">RIF Beneficiario</p>
+                    <p class="text-xs font-bold text-white truncate">G-20013087-3</p>
+                  </div>
+                  <button type="button" onclick="copyText('G-20013087-3', 'RIF copiado')"
+                    class="min-h-[34px] px-3 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 text-[11px] font-semibold text-emerald-200 transition shrink-0 cursor-pointer">Copiar</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="form-payment" onsubmit="handlePaymentSubmit(event)" class="space-y-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-2">
+                  1. Selecciona las mensualidades a cancelar
+                </label>
+                <div id="payable-months-selector" class="flex flex-wrap gap-2"></div>
+                <p id="selected-months-summary" class="mt-2.5 text-xs text-emerald-300 font-medium"></p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label for="pay-bank" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Banco Emisor</label>
+                  <select id="pay-bank" required
+                    class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60">
+                    <option value="0102 Banco de Venezuela">0102 — Banco de Venezuela</option>
+                    <option value="0104 Venezolano de Crédito">0104 — Venezolano de Crédito</option>
+                    <option value="0105 Mercantil">0105 — Mercantil</option>
+                    <option value="0108 BBVA Provincial">0108 — BBVA Provincial</option>
+                    <option value="0114 Bancaribe">0114 — Bancaribe</option>
+                    <option value="0115 Banco Exterior">0115 — Banco Exterior</option>
+                    <option value="0128 Banco Caroní">0128 — Banco Caroní</option>
+                    <option value="0134 Banesco">0134 — Banesco</option>
+                    <option value="0137 Sofitasa">0137 — Sofitasa</option>
+                    <option value="0138 Banco Plaza">0138 — Banco Plaza</option>
+                    <option value="0146 Bangente">0146 — Bangente</option>
+                    <option value="0151 BFC Banco Fondo Común">0151 — BFC Banco Fondo Común</option>
+                    <option value="0156 100% Banco">0156 — 100% Banco</option>
+                    <option value="0157 DelSur">0157 — DelSur</option>
+                    <option value="0163 Banco del Tesoro">0163 — Banco del Tesoro</option>
+                    <option value="0166 Banco Agrícola de Venezuela">0166 — Banco Agrícola de Venezuela</option>
+                    <option value="0168 Bancrecer">0168 — Bancrecer</option>
+                    <option value="0169 Mi Banco">0169 — Mi Banco</option>
+                    <option value="0171 Banco Activo">0171 — Banco Activo</option>
+                    <option value="0172 Bancamiga">0172 — Bancamiga</option>
+                    <option value="0174 Banplus">0174 — Banplus</option>
+                    <option value="0175 Banco Digital de los Trabajadores (Bicentenario)">0175 — Banco Digital de los Trabajadores (Bicentenario)</option>
+                    <option value="0177 Banfanb">0177 — Banfanb</option>
+                    <option value="0178 N58 Banco Digital">0178 — N58 Banco Digital</option>
+                    <option value="0191 BNC Banco Nacional de Crédito">0191 — BNC Banco Nacional de Crédito</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="pay-ref" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">
+                    Últimos 6 dígitos de la Referencia Bancaria
+                  </label>
+                  <input id="pay-ref" type="text" inputmode="numeric" maxlength="6" required placeholder="Ej. 482917"
+                    oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)"
+                    class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white font-bold tracking-widest placeholder-stone-400 text-sm focus:outline-none focus:border-emerald-400/60" />
+                  <p class="mt-1.5 text-[11px] text-stone-300 font-light">
+                    Ingrese únicamente los últimos 6 dígitos numéricos del comprobante de transferencia.
+                  </p>
+                </div>
+
+                <div>
+                  <label for="pay-date" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Fecha de la Transferencia</label>
+                  <input id="pay-date" type="date" required
+                    class="w-full min-h-[46px] px-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label for="pay-amount" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Monto Transferido (Bs.)</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-emerald-300">Bs.</span>
+                    <input id="pay-amount" type="text" inputmode="decimal" required placeholder="0,00"
+                      oninput="formatAmountInput(this)"
+                      class="w-full min-h-[48px] pl-12 pr-4 py-3 rounded-2xl bg-stone-950/40 border border-white/15 text-white font-bold text-base placeholder-stone-400 focus:outline-none focus:border-emerald-400/60" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">Comprobante de Transferencia (JPG, PNG o PDF — Máx. 5 MB)</label>
+                <label for="pay-file" class="flex flex-col items-center justify-center w-full p-5 rounded-2xl border border-dashed border-white/25 bg-stone-950/30 hover:bg-white/10 transition cursor-pointer text-center">
+                  <svg class="w-6 h-6 text-emerald-300 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
+                  </svg>
+                  <span id="file-label-text" class="text-xs sm:text-sm font-medium text-stone-200">Toca o haz clic para adjuntar tu comprobante</span>
+                  <span class="mt-1 text-[11px] text-stone-400">Formatos válidos: .jpg, .png, .pdf</span>
+                  <input id="pay-file" type="file" accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="handleFileSelect(event)" />
+                </label>
+
+                <div id="file-preview-box" class="hidden mt-3 p-3 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300 shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p id="file-preview-name" class="text-xs font-semibold text-white truncate"></p>
+                      <p id="file-preview-size" class="text-[11px] text-stone-300"></p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="clearSelectedFile()" class="min-h-[36px] px-2.5 text-xs text-stone-300 hover:text-white cursor-pointer">Quitar</button>
+                </div>
+              </div>
+
+              <div id="payment-error" class="hidden text-xs text-amber-200 bg-amber-400/20 border border-amber-300/40 rounded-xl px-4 py-3"></div>
+
+              <div class="pt-1 flex justify-end">
+                <button id="btn-submit-payment" type="submit"
+                  class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-sm shadow-[0_10px_30px_rgba(16,185,129,0.45)] hover:from-emerald-400 hover:to-teal-300 hover:scale-[1.02] transition cursor-pointer">
+                  Registrar Transferencia
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- MÓDULO C: HISTORIAL CON FILTROS EN CHIPS -->
+          <div id="tab-history" class="hidden pt-6 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="filter-year" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">Año</label>
+                <select id="filter-year" onchange="applyHistoryFilters()"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-950/40 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400/60">
+                  <option value="all">Todos los años</option>
+                  <option value="2026">Año 2026</option>
+                  <option value="2027">Año 2027</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-status" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">Estatus</label>
+                <select id="filter-status" onchange="applyHistoryFilters()"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-950/40 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400/60">
+                  <option value="all">Todos los estatus</option>
+                  <option value="Aprobado">Aprobado</option>
+                  <option value="En verificación">En verificación</option>
+                  <option value="Rechazado">Rechazado</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-bank" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">Banco Emisor</label>
+                <select id="filter-bank" onchange="applyHistoryFilters()"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-950/40 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400/60">
+                  <option value="all">Todos los bancos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div id="active-filter-chips" class="flex flex-wrap items-center gap-2"></div>
+              <p id="history-result-count" class="text-xs font-medium text-stone-300"></p>
+            </div>
+
+            <div id="history-mobile-cards" class="md:hidden space-y-3"></div>
+
+            <div class="hidden md:block overflow-x-auto rounded-2xl border border-white/15 bg-stone-950/30">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-stone-300 bg-white/5">
+                    <th class="py-3.5 px-4 font-semibold">Fecha</th>
+                    <th class="py-3.5 px-4 font-semibold">Período(s)</th>
+                    <th class="py-3.5 px-4 font-semibold">Banco / Últ. 6 Díg.</th>
+                    <th class="py-3.5 px-4 font-semibold text-right">Monto</th>
+                    <th class="py-3.5 px-4 font-semibold">Estatus</th>
+                    <th class="py-3.5 px-4 font-semibold text-right">Documento</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-white/10 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL -->
+    <footer class="w-full max-w-5xl mx-auto mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400 text-center sm:text-left">
+      <p>EPS Eco Peñalver, C.A. · Calle Juan Bolívar, Puerto Píritu, Edo. Anzoátegui · atencionecopenalverca@gmail.com</p>
+      <span class="text-emerald-300/80 font-medium">Plataforma Oficial Conectada</span>
+    </footer>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA TELÉFONOS -->
+  <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-stone-950/90 backdrop-blur-xl border-t border-white/15 px-3 py-2" aria-label="Navegación móvil">
+    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+      <button id="mob-nav-dashboard" type="button" onclick="navigateTab('dashboard')"
+        class="min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold text-emerald-300 bg-white/10 transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="7" height="9" x="3" y="3" rx="1" />
+          <rect width="7" height="5" x="14" y="3" rx="1" />
+          <rect width="7" height="9" x="14" y="12" rx="1" />
+          <rect width="7" height="5" x="3" y="16" rx="1" />
+        </svg>
+        <span>Cuenta</span>
+      </button>
+      <button id="mob-nav-report" type="button" onclick="navigateTab('report')"
+        class="min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium text-stone-300 transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        <span>Reportar</span>
+      </button>
+      <button id="mob-nav-history" type="button" onclick="navigateTab('history')"
+        class="min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium text-stone-300 transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        <span>Historial</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: CONFIRMACIÓN DETALLADA DE TRANSFERENCIA -->
+  <div id="confirmation-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+    <div class="relative w-full max-w-md bg-stone-900/95 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl animate-fade-quick text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 mb-3">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Transferencia Reportada</p>
+      <p id="conf-amount" class="mt-1 text-2xl sm:text-3xl font-black text-white">Bs. 0,00</p>
+      <p class="mt-1 text-xs text-stone-300 font-light">a favor de <strong class="text-white">EPS Eco Peñalver, C.A.</strong></p>
+
+      <div class="mt-4 p-4 rounded-2xl bg-white/5 border border-white/10 text-left space-y-2 text-xs">
+        <div class="flex justify-between gap-3"><span class="text-stone-400">Banco Emisor</span><span id="conf-bank" class="font-semibold text-white text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-stone-400">Últimos 6 díg. Ref.</span><span id="conf-ref" class="font-black tracking-widest text-emerald-300 text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-stone-400">Período(s)</span><span id="conf-months" class="font-semibold text-white text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-stone-400">Registrado el</span><span id="conf-datetime" class="text-stone-200 text-right"></span></div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="conf-view-btn" type="button"
+          class="min-h-[44px] px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
+          Ver Comprobante
+        </button>
+        <button type="button" onclick="closeConfirmationModal()"
+          class="min-h-[44px] px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-stone-200 transition cursor-pointer">
+          Ir a mi Cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RECUPERACIÓN EXCLUSIVA POR CÓDIGO DE OFICINA -->
+  <div id="recovery-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md overflow-y-auto">
+    <div class="relative w-full max-w-md bg-stone-900/95 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl animate-fade-quick my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-black text-white">Recuperar Acceso</h3>
+          <p class="text-[11px] text-stone-400">Verificación asistida por EPS Eco Peñalver</p>
+        </div>
+        <button type="button" onclick="closeRecoveryModal()" class="min-h-[36px] min-w-[36px] rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-stone-200 cursor-pointer" aria-label="Cerrar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-full bg-stone-950/60 border border-white/15 mb-5">
+        <button id="rec-tab-request" type="button" onclick="switchRecoveryTab('request')"
+          class="min-h-[40px] px-3 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20 cursor-pointer">
+          Solicitar código
+        </button>
+        <button id="rec-tab-code" type="button" onclick="switchRecoveryTab('code')"
+          class="min-h-[40px] px-3 rounded-full text-xs font-semibold text-stone-300 hover:text-white cursor-pointer">
+          Ya tengo mi código
+        </button>
+      </div>
+
+      <div id="rec-panel-request">
+        <form id="form-rec-request" onsubmit="handleRecoveryRequest(event)" class="space-y-3.5">
+          <p class="text-xs text-stone-300 font-light leading-relaxed">
+            Tu solicitud llega en tiempo real a la <strong class="text-white">oficina de administración (Sistema de Cobranzas)</strong>. Nuestro personal verificará tu identidad, se comunicará contigo y te entregará un <strong class="text-emerald-300">código dinámico personalizado</strong>.
+          </p>
+          <div>
+            <label for="rec-req-rif" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Cédula o RIF</label>
+            <input id="rec-req-rif" type="text" required placeholder="Ej. J-40123456-7 o V-18597639"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div>
+            <label for="rec-req-phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Teléfono (WhatsApp / Llamada)</label>
+            <input id="rec-req-phone" type="tel" required placeholder="Ej. 0414-0000000"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div>
+            <label for="rec-req-email" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Correo Electrónico</label>
+            <input id="rec-req-email" type="email" required placeholder="correo@ejemplo.com"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div id="rec-req-error" class="hidden text-xs rounded-xl px-4 py-3 bg-amber-400/20 border border-amber-300/40 text-amber-200"></div>
+          <button id="btn-submit-rec-req" type="submit"
+            class="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm shadow-[0_10px_25px_rgba(16,185,129,0.35)] hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
+            Enviar Solicitud a Oficina
+          </button>
+        </form>
+
+        <div id="rec-req-confirm" class="hidden space-y-4 text-center animate-fade-quick">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Solicitud Enviada a Administración</p>
+            <p class="mt-1 text-xs text-stone-300 font-light">La oficina de EPS Eco Peñalver recibió tu solicitud en tiempo real y se comunicará contigo para entregarte tu código.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left space-y-1.5 text-xs">
+            <div class="flex justify-between gap-2"><span class="text-stone-400">Cédula / RIF</span><span id="rec-conf-rif" class="font-bold text-white"></span></div>
+            <div class="flex justify-between gap-2"><span class="text-stone-400">Teléfono</span><span id="rec-conf-phone" class="font-semibold text-white"></span></div>
+            <div class="flex justify-between gap-2"><span class="text-stone-400">Correo</span><span id="rec-conf-email" class="font-semibold text-white truncate"></span></div>
+            <div class="flex justify-between gap-2"><span class="text-stone-400">Fecha y hora</span><span id="rec-conf-time" class="text-stone-200"></span></div>
+          </div>
+          <button type="button" onclick="goToCodeTabFromRequest()"
+            class="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm cursor-pointer">
+            Ya tengo mi código
+          </button>
+        </div>
+      </div>
+
+      <div id="rec-panel-code" class="hidden space-y-4">
+        <form id="form-rec-validate" onsubmit="handleValidateOfficeCode(event)" class="space-y-3.5">
+          <p class="text-xs text-stone-300 font-light leading-relaxed">
+            Ingresa tu Cédula/RIF y el <strong class="text-white">código dinámico</strong> autorizado por la oficina para habilitar el cambio de contraseña.
+          </p>
+          <div>
+            <label for="rec-code-rif" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Cédula o RIF</label>
+            <input id="rec-code-rif" type="text" required placeholder="Ej. J-40123456-7"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div>
+            <label for="rec-code-value" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Código Generado por la Oficina</label>
+            <input id="rec-code-value" type="text" required placeholder="Ej. ECO-8421"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white font-bold tracking-wider uppercase text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div id="rec-code-error" class="hidden text-xs rounded-xl px-4 py-3 bg-amber-400/20 border border-amber-300/40 text-amber-200"></div>
+          <button id="btn-validate-code" type="submit"
+            class="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm cursor-pointer">
+            Validar código
+          </button>
+        </form>
+
+        <form id="form-rec-newpass" onsubmit="handleUpdatePasswordWithCode(event)" class="hidden space-y-3.5 animate-fade-quick">
+          <div class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-xs text-emerald-200">
+            Código validado para <strong id="rec-validated-rif-label" class="text-white"></strong>. Define tu nueva contraseña ahora.
+          </div>
+          <div>
+            <label for="rec-new-pass1" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Nueva contraseña</label>
+            <input id="rec-new-pass1" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div>
+            <label for="rec-new-pass2" class="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1">Confirmar nueva contraseña</label>
+            <input id="rec-new-pass2" type="password" required minlength="6" placeholder="Repite tu nueva contraseña"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-stone-950/60 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400/60" />
+          </div>
+          <div id="rec-pass-error" class="hidden text-xs rounded-xl px-4 py-3 bg-amber-400/20 border border-amber-300/40 text-amber-200"></div>
+          <button id="btn-save-newpass" type="submit"
+            class="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm cursor-pointer">
+            Actualizar contraseña
+          </button>
+        </form>
+
+        <div id="rec-pass-success" class="hidden space-y-4 text-center animate-fade-quick">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Contraseña Actualizada</p>
+            <p id="rec-pass-success-detail" class="mt-1 text-xs text-stone-200 font-light"></p>
+          </div>
+          <button type="button" onclick="finishRecoveryToLogin()"
+            class="w-full min-h-[46px] py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs sm:text-sm cursor-pointer">
+            Iniciar sesión ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DOCUMENTO IMPRIMIBLE (COMPROBANTE O SOLVENCIA) -->
+  <div id="print-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/85 backdrop-blur-md overflow-y-auto">
+    <div class="relative w-full max-w-xl bg-stone-900 border border-white/20 rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div id="print-document-root" class="p-5 sm:p-8 space-y-5 text-stone-100">
+        <div class="flex items-center justify-between gap-3 border-b border-white/15 print-border pb-4">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-white/15 print-border flex items-center justify-center overflow-hidden shrink-0">
+            <img src="logoecopeñalver.jpg" alt="EPS Eco Peñalver" class="w-full h-full object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+            <div style="display:none" class="w-full h-full items-center justify-center text-emerald-300 print-dark-text font-black text-xs">EP</div>
+          </div>
+
+          <div class="text-center min-w-0 flex-1">
+            <p class="text-[10px] uppercase tracking-widest text-stone-300 print-muted-text">República Bolivariana de Venezuela · Estado Anzoátegui</p>
+            <p class="text-xs sm:text-sm font-black text-white print-dark-text mt-0.5">EPS ECO PEÑALVER, C.A.</p>
+            <p class="text-[10px] text-stone-300 print-muted-text">RIF: G-20013087-3 · Municipio Fernando de Peñalver</p>
+          </div>
+
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-white/15 print-border flex items-center justify-center overflow-hidden shrink-0">
+            <img src="logoalcaldia.jpg" alt="Alcaldía de Peñalver" class="w-full h-full object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+            <div style="display:none" class="w-full h-full items-center justify-center text-stone-200 print-dark-text font-black text-[10px] text-center leading-tight">ALC.<br/>PEÑALVER</div>
+          </div>
+        </div>
+
+        <div id="print-document-body" class="space-y-4"></div>
+
+        <p class="text-[10px] text-stone-400 print-muted-text text-center leading-relaxed pt-3 border-t border-white/15 print-border">
+          EPS Eco Peñalver, C.A. — Calle Juan Bolívar, frente a la Alcaldía del Municipio Fernando de Peñalver, Puerto Píritu, Edo. Anzoátegui · atencionecopenalverca@gmail.com
+        </p>
+      </div>
+
+      <div class="no-print px-5 sm:px-8 pb-6 flex items-center justify-end gap-3">
+        <button type="button" onclick="closePrintModal()"
+          class="min-h-[44px] px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-stone-200 transition cursor-pointer">
+          Cerrar
+        </button>
+        <button type="button" onclick="window.print()"
+          class="min-h-[44px] px-6 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST GLASS VERDE (5 SEGUNDOS) -->
+  <div id="toast" role="status" aria-live="polite"
+    class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-5 py-3 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 backdrop-blur-md shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <svg class="w-4 h-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toast-message" class="truncate"></span>
+  </div>
+
+  <!-- LÓGICA CONECTADA EN TIEMPO REAL A SUPABASE -->
+  <script>
+    const SUPABASE_URL = 'https://zxwsmfvledgqoajtlzir.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_kHu_7I2w-4hB5Z-Bknvuyw_vjZwaeQJ';
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      sb = null;
+    }
+
+    const ORDINANCE_2026 = [
+      { code: 'RES-SOC', sector: 'Sector Residencial', name: 'Residencial: Sector Popular (Social)', tcmmv: 1.00, desc: 'Viviendas ubicadas en sectores populares y de bajos ingresos (Tarifa mínima de justicia social).' },
+      { code: 'RES-APT', sector: 'Sector Residencial', name: 'Residencial: Apartamento (General)', tcmmv: 1.00, desc: 'Inmuebles de uso residencial tipo apartamento en edificaciones multifamiliares.' },
+      { code: 'RES-CAS', sector: 'Sector Residencial', name: 'Residencial: Casa de 1 Nivel (General)', tcmmv: 1.00, desc: 'Vivienda unifamiliar de un solo nivel con o sin medianera compartida.' },
+      { code: 'RES-ALT', sector: 'Sector Residencial', name: 'Residencial: Alto Impacto (2 Niveles / Town House / Quinta)', tcmmv: 2.00, desc: 'Viviendas unifamiliares de dos niveles, Town Houses o casas-quintas con áreas verdes.' },
+      { code: 'EMP-UNI', sector: 'Sector Emprendedores', name: 'Sector Emprendedores (Tarifa Única Especial)', tcmmv: 5.00, desc: 'Actividad económica incipiente debidamente registrada, en zona urbana o residencial, con generación de desechos asimilable al uso doméstico de bajo impacto.' },
+      { code: 'COM-T1', sector: 'Sector Comercial y de Servicios', name: 'Comercial y Servicios — Tipo I (Micro-Comercio)', tcmmv: 10.00, desc: 'Locales con área menor a 25 m² y hasta 10 kg de desechos semanales. Aplica a: abastos, bodegas, quioscos, barberías, peluquerías, consultorios, oficinas, farmacias, boutiques, cafeterías, areperas, talleres pequeños, licorerías, etc.' },
+      { code: 'COM-T2', sector: 'Sector Comercial y de Servicios', name: 'Comercial y Servicios — Tipo II (Pequeño Comercio)', tcmmv: 15.00, desc: 'Locales con área entre 26 m² y 50 m², o generación de 11 a 50 kg semanales. Aplica a: panaderías, restaurantes, ferreterías, carnicerías, charcuterías, clínicas, autolavados, talleres mecánicos, gimnasios, librerías, agencias, hoteles 1-3 estrellas, etc.' },
+      { code: 'COM-T3', sector: 'Sector Comercial y de Servicios', name: 'Comercial y Servicios — Tipo III (Mediano Comercio)', tcmmv: 20.00, desc: 'Locales con área entre 51 m² y 200 m², o generación de 51 a 200 kg semanales. Aplica a: supermercados, bodegones, colegios privados, estaciones de servicio, distribuidoras, clubes, clínicas, restaurantes medianos, centros comerciales (áreas), etc.' },
+      { code: 'COM-T4', sector: 'Sector Comercial y de Servicios', name: 'Comercial y Servicios — Tipo IV (Grande / Gran Generador)', tcmmv: 30.00, desc: 'Locales con área mayor a 200 m², o generación superior a 200 kg semanales (prevalece el pesaje en kg sobre el área en m² según Art. 61 Parágrafo Primero).' },
+      { code: 'ESP-DES', sector: 'Servicios Especiales y Lotes', name: 'Especiales y Lotes: Inmueble Desocupado / Terreno sin Uso', tcmmv: 1.00, desc: 'Tarifa mínima de mantenimiento, ornato y control de maleza/limpieza.' },
+      { code: 'ESP-REM', sector: 'Servicios Especiales y Lotes', name: 'Especiales: Remodelaciones', tcmmv: 10.00, desc: 'Generación temporal de escombros por reparación o remodelación de inmuebles.' },
+      { code: 'ESP-CON', sector: 'Servicios Especiales y Lotes', name: 'Especiales: Construcciones', tcmmv: 15.00, desc: 'Impacto de obra en construcciones en proceso.' },
+      { code: 'IND-UNI', sector: 'Sector Industrial y Grandes Generadores', name: 'Sector Industrial y Grandes Generadores (Tarifa Única)', tcmmv: 40.00, desc: 'Industrias (todas), fábricas, concreteras, embotelladoras, aserraderos, grandes talleres, hoteles 4 y 5 estrellas, centros comerciales de gran escala y actividades marítimas en muelles/orillas.' }
+    ];
+
+    const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const CURRENT_CUTOFF_MONTH = '2026-12';
+    const NEXT_MONTH_FOR_NEW = '2027-01';
+    const STORAGE_SESSION_RIF = 'ecopenalver_cloud_rif';
+
+    let tcmmvRate = 68.50;
+    let currentUser = null;
+    let currentCalendarYear = 2026;
+    let selectedMonthsToPay = [];
+    let selectedFileObj = null;
+    let selectedFileMeta = null;
+    let toastTimer = null;
+    let validatedRecoveryContext = null;
+    let detectedPadronRecord = null;
+    let realtimeChannel = null;
+
+    function getCategory(code) {
+      return ORDINANCE_2026.find(c => c.code === code) || ORDINANCE_2026[0];
+    }
+
+    function getMonthlyBs(code) {
+      return Number((getCategory(code).tcmmv * tcmmvRate).toFixed(2));
+    }
+
+    function formatNumberVE(num) {
+      const n = Number(num) || 0;
+      const parts = n.toFixed(2).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return parts.join(',');
+    }
+
+    function formatBs(num) {
+      return 'Bs. ' + formatNumberVE(num);
+    }
+
+    function formatTcmmv(val) {
+      return formatNumberVE(val) + ' TCMMV-BCV';
+    }
+
+    function parseAmountVE(str) {
+      if (!str) return 0;
+      const clean = String(str).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
+      const val = parseFloat(clean);
+      return isNaN(val) ? 0 : val;
+    }
+
+    function formatAmountInput(input) {
+      const digits = input.value.replace(/\D/g, '');
+      if (!digits) { input.value = ''; return; }
+      const val = parseInt(digits, 10) / 100;
+      input.value = formatNumberVE(val);
+    }
+
+    function formatMonthKey(key) {
+      const [year, month] = key.split('-');
+      const idx = parseInt(month, 10) - 1;
+      return `${MONTH_NAMES[idx] || month} ${year}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const label = document.getElementById('toast-message');
+      label.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.classList.add('hidden'); }, 5000);
+    }
+
+    function setCloudStatus(online) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const txt = document.getElementById('cloud-sync-text');
+      if (!dot || !txt) return;
+      if (online) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'En línea';
+        txt.className = 'hidden sm:inline text-emerald-200';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        txt.textContent = 'Sin conexión';
+        txt.className = 'hidden sm:inline text-amber-200';
+      }
+    }
+
+    function copyText(text, successMsg) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg || 'Copiado al portapapeles');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+    }
+
+    async function fetchRemoteRate() {
+      if (!sb) {
+        setCloudStatus(false);
+        updateRateDisplay();
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from('configuracion')
+          .select('valor')
+          .eq('clave', 'tasa_tcmmv_bcv')
+          .maybeSingle();
+
+        if (!error && data && data.valor) {
+          const parsed = parseFloat(data.valor);
+          if (!isNaN(parsed) && parsed > 0) tcmmvRate = parsed;
+        }
+        setCloudStatus(true);
+      } catch (e) {
+        setCloudStatus(false);
+      }
+      updateRateDisplay();
+    }
+
+    function updateRateDisplay() {
+      document.getElementById('header-rate-label').textContent = `TCMMV-BCV: ${formatBs(tcmmvRate)}`;
+      buildClassDropdownOptions();
+      const selectedCode = document.getElementById('reg-class-code').value;
+      if (selectedCode) {
+        const cat = getCategory(selectedCode);
+        document.getElementById('class-selected-sub').textContent =
+          `${formatTcmmv(cat.tcmmv)} · ${formatBs(getMonthlyBs(cat.code))} / mes`;
+      }
+      if (currentUser) {
+        renderDashboard();
+        if (!document.getElementById('tab-report').classList.contains('hidden')) {
+          renderPayableMonthsSelector();
+        }
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sb || realtimeChannel) return;
+      try {
+        realtimeChannel = sb
+          .channel('portal-contribuyentes-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'configuracion' }, (payload) => {
+            if (payload.new && payload.new.clave === 'tasa_tcmmv_bcv') {
+              const val = parseFloat(payload.new.valor);
+              if (!isNaN(val) && val > 0) {
+                tcmmvRate = val;
+                updateRateDisplay();
+                showToast(`Tasa oficial actualizada a ${formatBs(tcmmvRate)}`);
+              }
+            }
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'pagos' }, async (payload) => {
+            if (!currentUser) return;
+            const row = payload.new || payload.old;
+            if (row && row.rif_contribuyente === currentUser.rif) {
+              await reloadCurrentUserPayments();
+              if (payload.new && payload.new.estatus === 'Aprobado') {
+                showToast(`¡Pago aprobado! Ref. ${payload.new.referencia_6_digitos} ya tiene su Recibo Oficial`);
+              } else if (payload.new && payload.new.estatus === 'Rechazado') {
+                showToast(`Pago Ref. ${payload.new.referencia_6_digitos} fue observado. Revisa tu historial.`);
+              }
+            }
+          })
+          .subscribe((status) => {
+            setCloudStatus(status === 'SUBSCRIBED');
+          });
+      } catch (e) {
+        setCloudStatus(false);
+      }
+    }
+
+    async function reloadCurrentUserPayments() {
+      if (!sb || !currentUser) return;
+      const { data: pagosData, error } = await sb
+        .from('pagos')
+        .select('*')
+        .eq('rif_contribuyente', currentUser.rif)
+        .order('creado_en', { ascending: false });
+
+      if (!error && Array.isArray(pagosData)) {
+        currentUser.payments = pagosData.map(mapDbPaymentToUi);
+        renderDashboard();
+        if (!document.getElementById('tab-history').classList.contains('hidden')) {
+          populateBankFilterOptions();
+          applyHistoryFilters();
+        }
+      }
+    }
+
+    function mapDbUserToUi(row, pagosRows = []) {
+      return {
+        rif: row.rif,
+        name: row.nombre,
+        classCode: row.clasificacion_codigo,
+        address: row.direccion || '',
+        phone: row.telefono || '',
+        email: row.correo || '',
+        password: row.password,
+        startMonth: row.mes_inicio || NEXT_MONTH_FOR_NEW,
+        payments: pagosRows.map(mapDbPaymentToUi)
+      };
+    }
+
+    function mapDbPaymentToUi(p) {
+      let monthsArr = [];
+      if (Array.isArray(p.meses)) monthsArr = p.meses;
+      else if (typeof p.meses === 'string') {
+        try { monthsArr = JSON.parse(p.meses); } catch (e) { monthsArr = []; }
+      }
+      return {
+        id: p.id,
+        date: p.fecha_operacion,
+        registeredAt: p.registrado_en || '',
+        year: p.anio,
+        months: monthsArr,
+        bank: p.banco_emisor,
+        reference: p.referencia_6_digitos,
+        amount: Number(p.monto_bs || 0),
+        status: p.estatus,
+        rejectReason: p.motivo_rechazo || '',
+        fileUrl: p.archivo_url || '',
+        fileName: p.archivo_nombre || ''
+      };
+    }
+
+    function buildClassDropdownOptions() {
+      const container = document.getElementById('class-options-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const sectors = [...new Set(ORDINANCE_2026.map(item => item.sector))];
+      const currentSelected = document.getElementById('reg-class-code').value;
+
+      sectors.forEach(sectorName => {
+        const groupWrap = document.createElement('div');
+        groupWrap.className = 'space-y-1';
+
+        const header = document.createElement('p');
+        header.className = 'px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300/80';
+        header.textContent = sectorName;
+        groupWrap.appendChild(header);
+
+        ORDINANCE_2026.filter(c => c.sector === sectorName).forEach(cat => {
+          const isSelected = currentSelected === cat.code;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition cursor-pointer ${
+            isSelected
+              ? 'bg-emerald-500/20 border-emerald-400/50 text-white'
+              : 'bg-white/5 border-transparent hover:bg-white/10 hover:border-white/15 text-stone-200'
+          }`;
+          row.onmouseenter = () => showClassTooltip(cat.code);
+          row.onclick = () => selectCategory(cat.code);
+
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold truncate">${cat.name}</p>
+              <p class="text-[11px] text-emerald-300 font-medium">${formatTcmmv(cat.tcmmv)} · ${formatBs(cat.tcmmv * tcmmvRate)}</p>
+            </div>
+            <button type="button" title="Ver detalle de la Ordenanza"
+              onclick="event.stopPropagation(); showClassTooltip('${cat.code}')"
+              class="min-w-[32px] min-h-[32px] rounded-full bg-white/10 hover:bg-emerald-500/30 border border-white/15 flex items-center justify-center text-[11px] font-bold text-emerald-200 shrink-0 cursor-pointer">
+              i
+            </button>
+          `;
+          groupWrap.appendChild(row);
+        });
+
+        container.appendChild(groupWrap);
+      });
+    }
+
+    function toggleClassDropdown() {
+      const panel = document.getElementById('class-dropdown-panel');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        buildClassDropdownOptions();
+        panel.classList.remove('hidden');
+        const current = document.getElementById('reg-class-code').value || ORDINANCE_2026[0].code;
+        showClassTooltip(current);
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function showClassTooltip(code) {
+      const cat = getCategory(code);
+      document.getElementById('tt-sector').textContent = cat.sector;
+      document.getElementById('tt-title').textContent = cat.name;
+      document.getElementById('tt-rate').textContent = formatTcmmv(cat.tcmmv);
+      document.getElementById('tt-desc').textContent = cat.desc;
+      document.getElementById('tt-bs').textContent = `Tarifa mensual estimada hoy: ${formatBs(getMonthlyBs(cat.code))}`;
+      document.getElementById('class-tooltip-box').classList.remove('hidden');
+    }
+
+    function selectCategory(code) {
+      const cat = getCategory(code);
+      document.getElementById('reg-class-code').value = cat.code;
+      const lbl = document.getElementById('class-selected-label');
+      lbl.textContent = cat.name;
+      lbl.classList.remove('text-stone-400');
+      lbl.classList.add('text-white', 'font-semibold');
+
+      const sub = document.getElementById('class-selected-sub');
+      sub.textContent = `${formatTcmmv(cat.tcmmv)} · ${formatBs(getMonthlyBs(cat.code))} / mes`;
+      sub.classList.remove('hidden');
+
+      document.getElementById('class-dropdown-panel').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-register').classList.toggle('hidden', isLogin);
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('register-error').classList.add('hidden');
+
+      document.getElementById('tab-login').className = isLogin
+        ? 'min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition bg-white/15 text-white border border-white/20 cursor-pointer'
+        : 'min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-semibold transition text-stone-300 hover:text-white cursor-pointer';
+
+      document.getElementById('tab-register').className = !isLogin
+        ? 'min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition bg-white/15 text-white border border-white/20 cursor-pointer'
+        : 'min-h-[44px] py-2 px-3 rounded-full text-xs sm:text-sm font-semibold transition text-stone-300 hover:text-white cursor-pointer';
+    }
+
+    async function checkMunicipalPadron() {
+      const prefix = document.getElementById('reg-prefix').value;
+      const num = document.getElementById('reg-rif-num').value.trim().toUpperCase();
+      const padronBanner = document.getElementById('padron-detect-banner');
+      const newInfoBanner = document.getElementById('new-user-info-banner');
+
+      if (!num || !sb) {
+        detectedPadronRecord = null;
+        padronBanner.classList.add('hidden');
+        newInfoBanner.classList.remove('hidden');
+        return;
+      }
+
+      const fullRif = `${prefix}-${num}`;
+      try {
+        const { data, error } = await sb
+          .from('contribuyentes')
+          .select('*')
+          .eq('rif', fullRif)
+          .maybeSingle();
+
+        if (!error && data && data.password === 'PENDIENTE_ACTIVACION') {
+          detectedPadronRecord = data;
+          padronBanner.classList.remove('hidden');
+          newInfoBanner.classList.add('hidden');
+          document.getElementById('padron-detect-detail').textContent =
+            `Se detectó "${data.nombre}". Al crear tu clave se vinculará tu historial municipal oficial.`;
+          document.getElementById('reg-name').value = data.nombre || '';
+          document.getElementById('reg-address').value = data.direccion || '';
+          document.getElementById('reg-phone').value = data.telefono || '';
+          document.getElementById('reg-email').value = data.correo || '';
+          if (data.clasificacion_codigo) selectCategory(data.clasificacion_codigo);
+        } else {
+          detectedPadronRecord = null;
+          padronBanner.classList.add('hidden');
+          newInfoBanner.classList.remove('hidden');
+        }
+      } catch (e) {
+        detectedPadronRecord = null;
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const rif = document.getElementById('login-rif').value.trim().toUpperCase();
+      const pass = document.getElementById('login-pass').value;
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('btn-submit-login');
+
+      if (!sb) {
+        errBox.textContent = 'No se pudo inicializar la conexión con el servidor. Recarga la página.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      try {
+        const { data: userRow, error } = await sb
+          .from('contribuyentes')
+          .select('*')
+          .eq('rif', rif)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!userRow || userRow.password !== pass || userRow.password === 'PENDIENTE_ACTIVACION') {
+          errBox.textContent = 'Cédula/RIF o contraseña incorrectos. Si aún no tienes clave web, regístrate o solicita un código en oficina.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const { data: pagosRows } = await sb
+          .from('pagos')
+          .select('*')
+          .eq('rif_contribuyente', rif)
+          .order('creado_en', { ascending: false });
+
+        enterPortal(mapDbUserToUi(userRow, pagosRows || []));
+      } catch (err) {
+        errBox.textContent = 'No se pudo conectar con el servidor. Verifica tu conexión a internet.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar al Portal';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const prefix = document.getElementById('reg-prefix').value;
+      const rawNum = document.getElementById('reg-rif-num').value.trim().toUpperCase();
+      const fullRif = `${prefix}-${rawNum}`;
+      const name = document.getElementById('reg-name').value.trim();
+      const classCode = document.getElementById('reg-class-code').value;
+      const address = document.getElementById('reg-address').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      const errBox = document.getElementById('register-error');
+      const btn = document.getElementById('btn-submit-register');
+
+      if (!sb) {
+        errBox.textContent = 'Sin conexión con el servidor. Recarga la página e intenta nuevamente.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!classCode) {
+        errBox.textContent = 'Debes seleccionar tu clasificación fiscal según la Reforma de Ordenanza 2026.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Registrando cuenta...';
+
+      try {
+        const { data: existing } = await sb
+          .from('contribuyentes')
+          .select('*')
+          .eq('rif', fullRif)
+          .maybeSingle();
+
+        if (existing && existing.password !== 'PENDIENTE_ACTIVACION') {
+          errBox.textContent = `Ya existe una cuenta registrada para ${fullRif}. Inicia sesión o recupera tu acceso con un Código de Oficina.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const isPadronActivation = existing && existing.password === 'PENDIENTE_ACTIVACION';
+        const payload = {
+          rif: fullRif,
+          nombre: name,
+          clasificacion_codigo: classCode,
+          direccion: address,
+          telefono: phone,
+          correo: email,
+          password: password,
+          mes_inicio: isPadronActivation ? existing.mes_inicio : NEXT_MONTH_FOR_NEW
+        };
+
+        const { data: savedRow, error: saveErr } = await sb
+          .from('contribuyentes')
+          .upsert(payload, { onConflict: 'rif' })
+          .select()
+          .single();
+
+        if (saveErr) throw saveErr;
+
+        const { data: pagosRows } = await sb
+          .from('pagos')
+          .select('*')
+          .eq('rif_contribuyente', fullRif)
+          .order('creado_en', { ascending: false });
+
+        enterPortal(mapDbUserToUi(savedRow, pagosRows || []));
+        showToast(isPadronActivation
+          ? 'Cuenta vinculada con tu historial del Padrón Municipal'
+          : 'Cuenta creada con éxito. Tu primera cuota inicia el próximo mes');
+      } catch (err) {
+        errBox.textContent = 'Ocurrió un error al guardar tu registro. Intenta nuevamente.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Crear Cuenta de Contribuyente';
+      }
+    }
+
+    function enterPortal(user) {
+      currentUser = user;
+      try { localStorage.setItem(STORAGE_SESSION_RIF, user.rif); } catch (e) {}
+
+      const cat = getCategory(user.classCode);
+      document.getElementById('user-class-label').textContent = `${cat.sector} · ${cat.name}`;
+      document.getElementById('user-name-label').textContent = user.name;
+      document.getElementById('user-meta-label').textContent = `${user.rif} · ${user.address}`;
+
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-portal').classList.remove('hidden');
+      document.getElementById('btn-logout').classList.remove('hidden');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+
+      const todayIso = new Date().toISOString().split('T')[0];
+      document.getElementById('pay-date').value = todayIso;
+
+      currentCalendarYear = user.startMonth === NEXT_MONTH_FOR_NEW ? 2027 : 2026;
+      updateYearButtonsUI();
+      navigateTab('dashboard', true);
+    }
+
+    function logout(silent = false) {
+      currentUser = null;
+      selectedMonthsToPay = [];
+      clearSelectedFile();
+      try { localStorage.removeItem(STORAGE_SESSION_RIF); } catch (e) {}
+
+      document.getElementById('view-portal').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      document.getElementById('view-auth').classList.remove('hidden');
+      document.getElementById('form-login').reset();
+      switchAuthTab('login');
+      if (!silent) showToast('Sesión cerrada de forma segura');
+    }
+
+    function openRecoveryModal() {
+      validatedRecoveryContext = null;
+      document.getElementById('form-rec-request').reset();
+      document.getElementById('form-rec-validate').reset();
+      document.getElementById('form-rec-newpass').reset();
+
+      document.getElementById('form-rec-request').classList.remove('hidden');
+      document.getElementById('rec-req-confirm').classList.add('hidden');
+      document.getElementById('rec-req-error').classList.add('hidden');
+
+      document.getElementById('form-rec-validate').classList.remove('hidden');
+      document.getElementById('form-rec-newpass').classList.add('hidden');
+      document.getElementById('rec-pass-success').classList.add('hidden');
+      document.getElementById('rec-code-error').classList.add('hidden');
+      document.getElementById('rec-pass-error').classList.add('hidden');
+
+      switchRecoveryTab('request');
+      document.getElementById('recovery-modal').classList.remove('hidden');
+    }
+
+    function closeRecoveryModal() {
+      document.getElementById('recovery-modal').classList.add('hidden');
+    }
+
+    function switchRecoveryTab(tab) {
+      const isReq = tab === 'request';
+      document.getElementById('rec-panel-request').classList.toggle('hidden', !isReq);
+      document.getElementById('rec-panel-code').classList.toggle('hidden', isReq);
+
+      document.getElementById('rec-tab-request').className = isReq
+        ? 'min-h-[40px] px-3 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20 cursor-pointer'
+        : 'min-h-[40px] px-3 rounded-full text-xs font-semibold text-stone-300 hover:text-white cursor-pointer';
+      document.getElementById('rec-tab-code').className = !isReq
+        ? 'min-h-[40px] px-3 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20 cursor-pointer'
+        : 'min-h-[40px] px-3 rounded-full text-xs font-semibold text-stone-300 hover:text-white cursor-pointer';
+    }
+
+    async function handleRecoveryRequest(e) {
+      e.preventDefault();
+      const rif = document.getElementById('rec-req-rif').value.trim().toUpperCase();
+      const phone = document.getElementById('rec-req-phone').value.trim();
+      const email = document.getElementById('rec-req-email').value.trim();
+      const errBox = document.getElementById('rec-req-error');
+      const btn = document.getElementById('btn-submit-rec-req');
+
+      if (!sb) {
+        errBox.textContent = 'Sin conexión con el servidor. Recarga la página.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Enviando solicitud...';
+
+      try {
+        const { data: userRow } = await sb
+          .from('contribuyentes')
+          .select('rif')
+          .eq('rif', rif)
+          .maybeSingle();
+
+        if (!userRow) {
+          errBox.textContent = 'No encontramos una cuenta registrada con esa Cédula o RIF. Verifica el formato (ej. J-40123456-7).';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const { error: insErr } = await sb
+          .from('solicitudes_recuperacion')
+          .insert({
+            id: 'SOL-REC-' + Date.now(),
+            rif,
+            telefono: phone,
+            correo: email,
+            estatus: 'Pendiente de código'
+          });
+
+        if (insErr) throw insErr;
+
+        const now = new Date();
+        const timestamp = now.toLocaleDateString('es-VE') + ', ' + now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+        document.getElementById('rec-conf-rif').textContent = rif;
+        document.getElementById('rec-conf-phone').textContent = phone;
+        document.getElementById('rec-conf-email').textContent = email;
+        document.getElementById('rec-conf-time').textContent = timestamp;
+        document.getElementById('rec-code-rif').value = rif;
+
+        document.getElementById('form-rec-request').classList.add('hidden');
+        document.getElementById('rec-req-confirm').classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = 'Error de conexión al enviar la solicitud. Intenta de nuevo.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar Solicitud a Oficina';
+      }
+    }
+
+    function goToCodeTabFromRequest() {
+      switchRecoveryTab('code');
+    }
+
+    async function handleValidateOfficeCode(e) {
+      e.preventDefault();
+      const rif = document.getElementById('rec-code-rif').value.trim().toUpperCase();
+      const code = document.getElementById('rec-code-value').value.trim().toUpperCase();
+      const errBox = document.getElementById('rec-code-error');
+      const btn = document.getElementById('btn-validate-code');
+
+      if (!sb) {
+        errBox.textContent = 'Sin conexión con el servidor.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Validando código...';
+
+      try {
+        const { data: userRow } = await sb
+          .from('contribuyentes')
+          .select('rif, nombre')
+          .eq('rif', rif)
+          .maybeSingle();
+
+        if (!userRow) {
+          errBox.textContent = 'No existe una cuenta registrada con esa Cédula o RIF.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const { data: codeRow } = await sb
+          .from('codigos_recuperacion')
+          .select('*')
+          .eq('rif', rif)
+          .eq('codigo', code)
+          .eq('usado', false)
+          .order('creado_en', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (!codeRow) {
+          errBox.textContent = 'Código inválido o ya utilizado. Solicita un nuevo código dinámico en la oficina de EPS Eco Peñalver.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        validatedRecoveryContext = { rif, codeId: codeRow.id };
+        document.getElementById('rec-validated-rif-label').textContent = `${userRow.nombre} (${rif})`;
+        document.getElementById('form-rec-validate').classList.add('hidden');
+        document.getElementById('form-rec-newpass').classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = 'No se pudo validar el código en este momento.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Validar código';
+      }
+    }
+
+    async function handleUpdatePasswordWithCode(e) {
+      e.preventDefault();
+      if (!validatedRecoveryContext || !sb) return;
+      const p1 = document.getElementById('rec-new-pass1').value;
+      const p2 = document.getElementById('rec-new-pass2').value;
+      const errBox = document.getElementById('rec-pass-error');
+      const btn = document.getElementById('btn-save-newpass');
+
+      if (p1 !== p2) {
+        errBox.textContent = 'Las contraseñas no coinciden. Verifica ambos campos.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Actualizando...';
+
+      try {
+        const { error: upUserErr } = await sb
+          .from('contribuyentes')
+          .update({ password: p1 })
+          .eq('rif', validatedRecoveryContext.rif);
+
+        if (upUserErr) throw upUserErr;
+
+        await sb
+          .from('codigos_recuperacion')
+          .update({ usado: true })
+          .eq('id', validatedRecoveryContext.codeId);
+
+        document.getElementById('rec-pass-success-detail').textContent =
+          `Tu contraseña para ${validatedRecoveryContext.rif} fue actualizada y el código de un solo uso quedó invalidado.`;
+        document.getElementById('form-rec-newpass').classList.add('hidden');
+        document.getElementById('rec-pass-success').classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = 'Error al actualizar la contraseña. Intenta nuevamente.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Actualizar contraseña';
+      }
+    }
+
+    function finishRecoveryToLogin() {
+      if (validatedRecoveryContext) {
+        document.getElementById('login-rif').value = validatedRecoveryContext.rif;
+      }
+      closeRecoveryModal();
+      showToast('Contraseña actualizada. Ya puedes iniciar sesión');
+    }
+
+    function navigateTab(tabName, forceSkeleton = false) {
+      const tabs = ['dashboard', 'report', 'history'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const dBtn = document.getElementById(`desk-nav-${t}`);
+        dBtn.className = t === tabName
+          ? 'min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition bg-white/15 text-white border border-white/25 cursor-pointer'
+          : 'min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition bg-white/5 hover:bg-white/10 text-stone-300 border border-white/15 cursor-pointer';
+        const mBtn = document.getElementById(`mob-nav-${t}`);
+        mBtn.className = t === tabName
+          ? 'min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold text-emerald-300 bg-white/10 transition cursor-pointer'
+          : 'min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium text-stone-300 transition cursor-pointer';
+      });
+
+      const useSkel = forceSkeleton || tabName === 'history';
+      const skel = document.getElementById('skeleton-container');
+
+      if (useSkel) {
+        skel.classList.remove('hidden');
+        setTimeout(() => {
+          skel.classList.add('hidden');
+          renderTab(tabName);
+          document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        }, 350);
+      } else {
+        skel.classList.add('hidden');
+        renderTab(tabName);
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      }
+    }
+
+    function renderTab(tabName) {
+      if (tabName === 'dashboard') renderDashboard();
+      else if (tabName === 'report') renderPayableMonthsSelector();
+      else if (tabName === 'history') {
+        populateBankFilterOptions();
+        applyHistoryFilters();
+      }
+    }
+
+    function getMonthStatus(monthKey) {
+      const start = currentUser.startMonth || '2026-01';
+      if (monthKey < start) return 'No aplica';
+
+      let status = null;
+      currentUser.payments.forEach(p => {
+        if (p.months.includes(monthKey)) {
+          if (p.status === 'Aprobado') status = 'Pagado';
+          else if (p.status === 'En verificación' && status !== 'Pagado') status = 'En verificación';
+        }
+      });
+      if (status) return status;
+
+      if (monthKey <= CURRENT_CUTOFF_MONTH) return 'Pendiente';
+      return 'Próximo';
+    }
+
+    function getOverdueMonths() {
+      const list = [];
+      for (let m = 1; m <= 12; m++) {
+        const key = `2026-${String(m).padStart(2, '0')}`;
+        if (getMonthStatus(key) === 'Pendiente') list.push(key);
+      }
+      return list;
+    }
+
+    function getPayableMonths() {
+      const list = [];
+      [2026, 2027].forEach(y => {
+        for (let m = 1; m <= 12; m++) {
+          const key = `${y}-${String(m).padStart(2, '0')}`;
+          const st = getMonthStatus(key);
+          if (st === 'Pendiente' || st === 'Próximo') list.push({ key, status: st });
+        }
+      });
+      return list.slice(0, 12);
+    }
+
+    function renderDashboard() {
+      const cat = getCategory(currentUser.classCode);
+      const monthlyBs = getMonthlyBs(currentUser.classCode);
+      const overdue = getOverdueMonths();
+      const totalDebtBs = overdue.length * monthlyBs;
+
+      document.getElementById('dash-tariff-bs').textContent = formatBs(monthlyBs);
+      document.getElementById('dash-tariff-tcmmv').textContent = `${formatTcmmv(cat.tcmmv)} · ${cat.code}`;
+      document.getElementById('dash-debt-amount').textContent = formatBs(totalDebtBs);
+      document.getElementById('dash-debt-sub').textContent = overdue.length === 0
+        ? 'Sin mensualidades vencidas'
+        : `${overdue.length} ${overdue.length === 1 ? 'mensualidad pendiente' : 'mensualidades pendientes'}`;
+
+      const badgeBox = document.getElementById('dash-status-badge');
+      const descEl = document.getElementById('dash-status-desc');
+      const solvText = document.getElementById('solvency-card-text');
+      const solvAct = document.getElementById('solvency-card-action');
+
+      if (overdue.length === 0) {
+        badgeBox.innerHTML = `
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            Solvente
+          </span>`;
+        descEl.textContent = currentUser.startMonth === NEXT_MONTH_FOR_NEW
+          ? 'Nuevo contribuyente. Tu obligación inicia en Enero 2027.'
+          : 'Tus mensualidades de aseo urbano están al día.';
+
+        solvText.textContent = 'Tu cuenta se encuentra solvente (0 meses vencidos). Puedes generar tu constancia digital previa para el retiro y estampado de sello húmedo en oficina.';
+        solvAct.innerHTML = `
+          <button type="button" onclick="openSolvencyDocument()"
+            class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-950 font-black text-xs shadow-[0_10px_25px_rgba(16,185,129,0.35)] hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
+            Generar Constancia para Retiro de Solvencia
+          </button>`;
+      } else {
+        badgeBox.innerHTML = `
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-extrabold uppercase tracking-widest shadow-[0_0_20px_rgba(251,191,36,0.2)]">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-300"></span>
+            </span>
+            Pendiente
+          </span>`;
+        descEl.textContent = 'Posees mensualidades vencidas por regularizar.';
+
+        solvText.textContent = 'No elegible — Posee mensualidades pendientes. Regulariza tu saldo para habilitar la constancia de solvencia municipal.';
+        solvAct.innerHTML = `
+          <span class="inline-flex items-center px-3.5 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold">
+            No elegible
+          </span>`;
+      }
+
+      renderMonthsGrid();
+    }
+
+    function updateYearButtonsUI() {
+      [2026, 2027].forEach(y => {
+        const btn = document.getElementById(`year-btn-${y}`);
+        btn.className = currentCalendarYear === y
+          ? 'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 transition cursor-pointer'
+          : 'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-stone-300 hover:bg-white/15 transition cursor-pointer';
+      });
+    }
+
+    function changeCalendarYear(year) {
+      if (currentCalendarYear === year) return;
+      currentCalendarYear = year;
+      updateYearButtonsUI();
+      const grid = document.getElementById('months-grid');
+      grid.innerHTML = Array(6).fill('<div class="h-16 rounded-xl animate-pulse bg-white/10"></div>').join('');
+      setTimeout(() => renderMonthsGrid(), 350);
+    }
+
+    function renderMonthsGrid() {
+      const grid = document.getElementById('months-grid');
+      grid.innerHTML = '';
+
+      for (let m = 1; m <= 12; m++) {
+        const key = `${currentCalendarYear}-${String(m).padStart(2, '0')}`;
+        const status = getMonthStatus(key);
+
+        let style = '';
+        let dot = '';
+        let clickable = false;
+
+        if (status === 'Pagado') {
+          style = 'bg-emerald-500/15 border-emerald-400/30 text-emerald-100';
+          dot = 'bg-emerald-400';
+        } else if (status === 'En verificación') {
+          style = 'bg-sky-500/15 border-sky-400/30 text-sky-100';
+          dot = 'bg-sky-300';
+        } else if (status === 'Pendiente') {
+          style = 'bg-amber-400/15 border-amber-300/40 text-amber-100 hover:bg-amber-400/25 cursor-pointer';
+          dot = 'bg-amber-300';
+          clickable = true;
+        } else if (status === 'Próximo') {
+          style = 'bg-white/5 border-white/15 text-stone-200 hover:bg-white/15 cursor-pointer';
+          dot = 'bg-stone-400';
+          clickable = true;
+        } else {
+          style = 'bg-stone-950/30 border-white/5 text-stone-500';
+          dot = 'bg-stone-600';
+        }
+
+        const el = document.createElement(clickable ? 'button' : 'div');
+        if (clickable) {
+          el.type = 'button';
+          el.onclick = () => {
+            selectedMonthsToPay = [key];
+            navigateTab('report');
+          };
+        }
+        el.className = `p-3 rounded-2xl border text-left transition ${style}`;
+        el.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold">${MONTH_NAMES[m - 1]}</span>
+            <span class="w-2 h-2 rounded-full ${dot}"></span>
+          </div>
+          <p class="mt-1 text-[10px] sm:text-[11px] font-medium opacity-85 truncate">${status}</p>
+        `;
+        grid.appendChild(el);
+      }
+    }
+
+    function renderPayableMonthsSelector() {
+      const container = document.getElementById('payable-months-selector');
+      const available = getPayableMonths();
+      const validKeys = available.map(a => a.key);
+      container.innerHTML = '';
+
+      selectedMonthsToPay = selectedMonthsToPay.filter(k => validKeys.includes(k));
+      if (selectedMonthsToPay.length === 0 && available.length > 0) {
+        selectedMonthsToPay = [available[0].key];
+      }
+
+      available.forEach(item => {
+        const isSel = selectedMonthsToPay.includes(item.key);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          if (selectedMonthsToPay.includes(item.key)) {
+            selectedMonthsToPay = selectedMonthsToPay.filter(k => k !== item.key);
+          } else {
+            selectedMonthsToPay.push(item.key);
+          }
+          renderPayableMonthsSelector();
+        };
+        btn.className = isSel
+          ? 'min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 transition cursor-pointer'
+          : 'min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-stone-300 hover:bg-white/15 transition cursor-pointer';
+        btn.textContent = `${formatMonthKey(item.key)}${item.status === 'Próximo' ? ' (Adelanto)' : ''}`;
+        container.appendChild(btn);
+      });
+
+      const monthlyBs = getMonthlyBs(currentUser.classCode);
+      const total = selectedMonthsToPay.length * monthlyBs;
+      const summary = document.getElementById('selected-months-summary');
+      const amountInput = document.getElementById('pay-amount');
+
+      if (selectedMonthsToPay.length > 0) {
+        summary.textContent = `Total sugerido (${selectedMonthsToPay.length} ${selectedMonthsToPay.length === 1 ? 'mes' : 'meses'}): ${formatBs(total)}`;
+        amountInput.value = formatNumberVE(total);
+      } else {
+        summary.textContent = 'Selecciona al menos una mensualidad para reportar el pago.';
+        amountInput.value = '';
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      const errBox = document.getElementById('payment-error');
+      if (!file) return;
+
+      const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+      if (!allowed.includes(file.type)) {
+        errBox.textContent = 'Formato inválido. Adjunta únicamente JPG, PNG o PDF.';
+        errBox.classList.remove('hidden');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        errBox.textContent = 'El comprobante excede el tamaño máximo permitido de 5 MB.';
+        errBox.classList.remove('hidden');
+        e.target.value = '';
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      selectedFileObj = file;
+      selectedFileMeta = { name: file.name, size: (file.size / 1024).toFixed(1) + ' KB' };
+      document.getElementById('file-preview-name').textContent = selectedFileMeta.name;
+      document.getElementById('file-preview-size').textContent = selectedFileMeta.size;
+      document.getElementById('file-preview-box').classList.remove('hidden');
+      document.getElementById('file-label-text').textContent = 'Comprobante adjuntado correctamente';
+    }
+
+    function clearSelectedFile() {
+      selectedFileObj = null;
+      selectedFileMeta = null;
+      const fileInput = document.getElementById('pay-file');
+      if (fileInput) fileInput.value = '';
+      const preview = document.getElementById('file-preview-box');
+      if (preview) preview.classList.add('hidden');
+      const label = document.getElementById('file-label-text');
+      if (label) label.textContent = 'Toca o haz clic para adjuntar tu comprobante';
+    }
+
+    async function handlePaymentSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('payment-error');
+      const btn = document.getElementById('btn-submit-payment');
+      errBox.classList.add('hidden');
+
+      if (!sb) {
+        errBox.textContent = 'Sin conexión con el servidor. Recarga la página.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (selectedMonthsToPay.length === 0) {
+        errBox.textContent = 'Debes seleccionar al menos una mensualidad a cancelar.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const bank = document.getElementById('pay-bank').value;
+      const reference = document.getElementById('pay-ref').value.trim();
+      const date = document.getElementById('pay-date').value;
+      const amount = parseAmountVE(document.getElementById('pay-amount').value);
+
+      if (!/^\d{6}$/.test(reference)) {
+        errBox.textContent = 'Debes ingresar exactamente los últimos 6 dígitos numéricos de la referencia bancaria.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (amount <= 0) {
+        errBox.textContent = 'Ingresa un monto transferido válido mayor a Bs. 0,00.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!selectedFileObj || !selectedFileMeta) {
+        errBox.textContent = 'Debes adjuntar el comprobante de transferencia (JPG, PNG o PDF).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Subiendo comprobante...';
+
+      try {
+        const { data: dupRows } = await sb
+          .from('pagos')
+          .select('id')
+          .eq('banco_emisor', bank)
+          .eq('fecha_operacion', date)
+          .eq('referencia_6_digitos', reference)
+          .neq('estatus', 'Rechazado');
+
+        if (dupRows && dupRows.length > 0) {
+          errBox.textContent = `Los últimos 6 dígitos (${reference}) ya fueron reportados para ${bank} en fecha ${date}.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const ext = (selectedFileObj.name.split('.').pop() || 'jpg').toLowerCase();
+        const safeRif = currentUser.rif.replace(/[^a-zA-Z0-9-]/g, '');
+        const storagePath = `${safeRif}/${Date.now()}_${reference}.${ext}`;
+
+        const { error: uploadErr } = await sb.storage
+          .from('comprobantes')
+          .upload(storagePath, selectedFileObj, { upsert: false });
+
+        if (uploadErr) throw uploadErr;
+
+        const { data: pubUrlData } = sb.storage
+          .from('comprobantes')
+          .getPublicUrl(storagePath);
+
+        const publicFileUrl = pubUrlData ? pubUrlData.publicUrl : '';
+
+        const now = new Date();
+        const registeredAt = now.toLocaleDateString('es-VE') + ', ' + now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+        const paymentId = 'REP-' + now.getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+        const sortedMonths = [...selectedMonthsToPay].sort();
+
+        const dbRecord = {
+          id: paymentId,
+          rif_contribuyente: currentUser.rif,
+          fecha_operacion: date,
+          registrado_en: registeredAt,
+          anio: parseInt(sortedMonths[0].split('-')[0], 10),
+          meses: sortedMonths,
+          banco_emisor: bank,
+          referencia_6_digitos: reference,
+          monto_bs: amount,
+          estatus: 'En verificación',
+          archivo_url: publicFileUrl,
+          archivo_nombre: selectedFileMeta.name
+        };
+
+        const { error: insertErr } = await sb.from('pagos').insert(dbRecord);
+        if (insertErr) throw insertErr;
+
+        const uiPayment = mapDbPaymentToUi(dbRecord);
+        currentUser.payments.unshift(uiPayment);
+
+        document.getElementById('pay-ref').value = '';
+        clearSelectedFile();
+
+        document.getElementById('conf-amount').textContent = formatBs(uiPayment.amount);
+        document.getElementById('conf-bank').textContent = uiPayment.bank;
+        document.getElementById('conf-ref').textContent = uiPayment.reference;
+        document.getElementById('conf-months').textContent = uiPayment.months.map(formatMonthKey).join(', ');
+        document.getElementById('conf-datetime').textContent = uiPayment.registeredAt;
+        document.getElementById('conf-view-btn').onclick = () => {
+          closeConfirmationModal();
+          openPaymentDocument(uiPayment.id);
+        };
+        document.getElementById('confirmation-modal').classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = 'No se pudo completar el envío del pago. Verifica tu conexión e intenta nuevamente.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrar Transferencia';
+      }
+    }
+
+    function closeConfirmationModal() {
+      document.getElementById('confirmation-modal').classList.add('hidden');
+      navigateTab('dashboard');
+    }
+
+    function populateBankFilterOptions() {
+      const sel = document.getElementById('filter-bank');
+      const currentVal = sel.value;
+      const banks = [...new Set(currentUser.payments.map(p => p.bank))];
+      sel.innerHTML = '<option value="all">Todos los bancos</option>';
+      banks.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        sel.appendChild(opt);
+      });
+      if (banks.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function applyHistoryFilters() {
+      const year = document.getElementById('filter-year').value;
+      const status = document.getElementById('filter-status').value;
+      const bank = document.getElementById('filter-bank').value;
+
+      renderFilterChips(year, status, bank);
+
+      const filtered = currentUser.payments.filter(p => {
+        if (year !== 'all' && String(p.year) !== year) return false;
+        if (status !== 'all' && p.status !== status) return false;
+        if (bank !== 'all' && p.bank !== bank) return false;
+        return true;
+      });
+
+      document.getElementById('history-result-count').textContent =
+        `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
+
+      const tbody = document.getElementById('history-table-body');
+      const mobBox = document.getElementById('history-mobile-cards');
+      tbody.innerHTML = '';
+      mobBox.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const emptyMsg = 'No se encontraron transferencias con los filtros actuales.';
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-stone-400">${emptyMsg}</td></tr>`;
+        mobBox.innerHTML = `<div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-center text-xs text-stone-400">${emptyMsg}</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const badgeClass = p.status === 'Aprobado'
+          ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+          : p.status === 'En verificación'
+            ? 'bg-sky-500/20 border-sky-400/40 text-sky-200'
+            : 'bg-amber-400/20 border-amber-300/40 text-amber-200';
+
+        const actionLabel = p.status === 'Aprobado' ? 'Recibo Oficial' : 'Constancia';
+        const rejectHtml = p.status === 'Rechazado' && p.rejectReason
+          ? `<p class="mt-1 text-[11px] text-amber-200">Motivo: ${p.rejectReason}</p>`
+          : '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5 transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 whitespace-nowrap text-stone-200">${p.date}</td>
+          <td class="py-3.5 px-4 text-white font-medium">${p.months.map(formatMonthKey).join(', ')}</td>
+          <td class="py-3.5 px-4">
+            <div class="text-white font-medium">${p.bank}</div>
+            <div class="text-[11px] text-stone-400">Ref. últimos 6 díg.: ${p.reference}</div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-white whitespace-nowrap">${formatBs(p.amount)}</td>
+          <td class="py-3.5 px-4">
+            <span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-bold ${badgeClass}">${p.status}</span>
+            ${rejectHtml}
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button type="button" onclick="openPaymentDocument('${p.id}')"
+              class="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition cursor-pointer">
+              ${actionLabel}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs text-stone-300">${p.date}</p>
+              <p class="text-base font-black text-white mt-0.5">${formatBs(p.amount)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full border text-[10px] font-bold ${badgeClass}">${p.status}</span>
+          </div>
+          ${rejectHtml}
+          <div class="text-xs text-stone-200 space-y-1 pt-2 border-t border-white/10">
+            <p><span class="text-stone-400">Período(s):</span> ${p.months.map(formatMonthKey).join(', ')}</p>
+            <p><span class="text-stone-400">Banco:</span> ${p.bank}</p>
+            <p><span class="text-stone-400">Ref. (6 díg.):</span> <strong class="text-emerald-300">${p.reference}</strong></p>
+          </div>
+          <button type="button" onclick="openPaymentDocument('${p.id}')"
+            class="w-full min-h-[42px] mt-1 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition cursor-pointer">
+            Ver ${actionLabel}
+          </button>
+        `;
+        mobBox.appendChild(card);
+      });
+    }
+
+    function renderFilterChips(year, status, bank) {
+      const box = document.getElementById('active-filter-chips');
+      box.innerHTML = '';
+
+      const chips = [];
+      if (year !== 'all') chips.push({ label: `Año ${year}`, id: 'filter-year' });
+      if (status !== 'all') chips.push({ label: status, id: 'filter-status' });
+      if (bank !== 'all') chips.push({ label: bank, id: 'filter-bank' });
+
+      chips.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          document.getElementById(c.id).value = 'all';
+          applyHistoryFilters();
+        };
+        btn.className = 'min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30 transition cursor-pointer';
+        btn.innerHTML = `<span>${c.label}</span><span aria-hidden="true">×</span>`;
+        box.appendChild(btn);
+      });
+
+      if (chips.length > 0) {
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.onclick = () => {
+          document.getElementById('filter-year').value = 'all';
+          document.getElementById('filter-status').value = 'all';
+          document.getElementById('filter-bank').value = 'all';
+          applyHistoryFilters();
+        };
+        clearBtn.className = 'min-h-[34px] text-xs text-stone-300 hover:text-white underline underline-offset-4 px-2 cursor-pointer';
+        clearBtn.textContent = 'Limpiar filtros';
+        box.appendChild(clearBtn);
+      }
+    }
+
+    function openPaymentDocument(paymentId) {
+      const p = currentUser.payments.find(item => item.id === paymentId);
+      if (!p) return;
+      const cat = getCategory(currentUser.classCode);
+      const isApproved = p.status === 'Aprobado';
+
+      document.getElementById('print-document-body').innerHTML = `
+        <div class="text-center py-2">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 print-muted-text">
+            ${isApproved ? 'Comprobante Oficial de Pago Aprobado' : 'Constancia de Reporte de Pago en Verificación'}
+          </p>
+          <p class="text-2xl sm:text-3xl font-black text-white print-dark-text mt-1">${formatBs(p.amount)}</p>
+          <span class="inline-block mt-2 px-3 py-1 rounded-full text-[11px] font-bold border ${isApproved ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-sky-500/20 border-sky-400/40 text-sky-200'} print-dark-text print-border">
+            ${p.status.toUpperCase()} · N.° ${p.id}
+          </span>
+        </div>
+
+        <div class="space-y-2 text-xs border-t border-b border-white/15 print-border py-4">
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Contribuyente</span><span class="font-bold text-right print-dark-text">${currentUser.name}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Cédula / RIF</span><span class="font-semibold text-right print-dark-text">${currentUser.rif}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Clasificación (Ord. 2026)</span><span class="font-semibold text-right print-dark-text">${cat.name} (${formatTcmmv(cat.tcmmv)})</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Período(s)</span><span class="font-semibold text-right print-dark-text">${p.months.map(formatMonthKey).join(', ')}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Método</span><span class="font-semibold text-right print-dark-text">Transferencia Bancaria</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Banco Emisor</span><span class="font-semibold text-right print-dark-text">${p.bank}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Últimos 6 dígitos Ref.</span><span class="font-black tracking-widest text-right print-dark-text">${p.reference}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Fecha de Operación</span><span class="font-medium text-right print-dark-text">${p.date} (${p.registeredAt || ''})</span></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/15 print-box text-[11px] text-stone-300 print-muted-text leading-relaxed">
+          ${isApproved
+            ? '<strong class="text-emerald-300 print-dark-text">SELLO DIGITAL DE APROBACIÓN:</strong> Pago conciliado y validado por la Administración de EPS Eco Peñalver, C.A. en concordancia con la Reforma de Ordenanza 2026.'
+            : '<strong class="text-sky-200 print-dark-text">EN VERIFICACIÓN ADMINISTRATIVA:</strong> Esta constancia acredita únicamente la recepción del reporte. El recibo oficial se habilitará tras la conciliación bancaria.'}
+        </div>
+      `;
+
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function openSolvencyDocument() {
+      const cat = getCategory(currentUser.classCode);
+      const todayStr = new Date().toLocaleDateString('es-VE', { day: '2-digit', month: 'long', year: 'numeric' });
+      const docCode = 'SOL-' + new Date().getFullYear() + '-' + String(Math.floor(10000 + Math.random() * 90000));
+
+      document.getElementById('print-document-body').innerHTML = `
+        <div class="text-center py-2">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 print-muted-text">
+            Constancia Previa de Solvencia de Aseo Urbano
+          </p>
+          <p class="text-lg sm:text-xl font-black text-white print-dark-text mt-1">ESTADO DE CUENTA SOLVENTE</p>
+          <p class="text-[11px] text-stone-300 print-muted-text mt-1">Código de Control: ${docCode} · Emisión: ${todayStr}</p>
+        </div>
+
+        <div class="space-y-2 text-xs border-t border-b border-white/15 print-border py-4">
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Contribuyente</span><span class="font-bold text-right print-dark-text">${currentUser.name}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Cédula / RIF</span><span class="font-semibold text-right print-dark-text">${currentUser.rif}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Dirección Fiscal</span><span class="font-semibold text-right print-dark-text">${currentUser.address}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Clasificación (Ord. 2026)</span><span class="font-semibold text-right print-dark-text">${cat.name}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-stone-400 print-muted-text">Mensualidades Vencidas</span><span class="font-black text-emerald-300 print-dark-text">0 (Solvente)</span></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-400/15 border border-amber-300/50 print-box text-xs text-amber-100 print-dark-text leading-relaxed">
+          <p class="font-black uppercase tracking-wide mb-1">VALIDACIÓN DE SELLO HÚMEDO OBLIGATORIA:</p>
+          <p>
+            Este documento acredita su estado de cuenta solvente en el sistema digital. Para que surta efectos legales ante trámites de Patente de Industria y Comercio o compraventa/alquiler de inmuebles (Art. 71 de la Ordenanza), el contribuyente <strong>debe acudir personalmente a la sede de EPS Eco Peñalver, C.A.</strong> (Calle Juan Bolívar, frente a la Alcaldía, Puerto Píritu) para el estampado de <strong>firma autorizada y sello húmedo institucional</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-8 text-center text-[11px] text-stone-400 print-muted-text">
+          <div class="border-t border-white/20 print-border pt-2">Lic. Lucelys Figueroa<br/>C.I. V-16.718.072 · Administradora</div>
+          <div class="border-t border-white/20 print-border pt-2">Sello Húmedo Institucional<br/>(Validación Presencial)</div>
+        </div>
+      `;
+
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('print-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const wrapper = document.getElementById('custom-class-wrapper');
+      const panel = document.getElementById('class-dropdown-panel');
+      if (wrapper && panel && !wrapper.contains(ev.target)) {
+        panel.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      buildClassDropdownOptions();
+      subscribeRealtime();
+      await fetchRemoteRate();
+
+      let savedRif = null;
+      try { savedRif = localStorage.getItem(STORAGE_SESSION_RIF); } catch (e) {}
+
+      if (savedRif && sb) {
+        try {
+          const { data: userRow } = await sb
+            .from('contribuyentes')
+            .select('*')
+            .eq('rif', savedRif)
+            .maybeSingle();
+
+          if (userRow && userRow.password !== 'PENDIENTE_ACTIVACION') {
+            const { data: pagosRows } = await sb
+              .from('pagos')
+              .select('*')
+              .eq('rif_contribuyente', savedRif)
+              .order('creado_en', { ascending: false });
+
+            enterPortal(mapDbUserToUi(userRow, pagosRows || []));
+            return;
+          }
+        } catch (e) {}
+      }
+      switchAuthTab('login');
+    });
+  </script>
+</body>
+</html>
