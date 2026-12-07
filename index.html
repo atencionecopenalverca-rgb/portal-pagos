@@ -145,14 +145,14 @@
           <span id="cloud-sync-text" class="hidden sm:inline">Conectando...</span>
         </div>
 
-        <div title="Tasa oficial TCMMV-BCV sincronizada desde Administración"
+        <div id="header-rate-pill" title="Tasa oficial Euro BCV (TCMMV-BCV) actualizada automáticamente cada día"
           class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-emerald-200">
           <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 6v12" />
             <path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-3-1.5" />
           </svg>
-          <span id="header-rate-label">TCMMV-BCV: Bs. 68,50</span>
+          <span id="header-rate-label">TCMMV-BCV: Cargando...</span>
         </div>
 
         <button id="btn-logout" type="button" onclick="logout()"
@@ -952,7 +952,7 @@
     <span id="toast-message" class="truncate"></span>
   </div>
 
-  <!-- LÓGICA CONECTADA EN TIEMPO REAL A SUPABASE -->
+  <!-- LÓGICA CONECTADA EN TIEMPO REAL A SUPABASE + AUTO-SYNC TASA EURO BCV -->
   <script>
     const SUPABASE_URL = 'https://zxwsmfvledgqoajtlzir.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_kHu_7I2w-4hB5Z-Bknvuyw_vjZwaeQJ';
@@ -986,7 +986,7 @@
     const NEXT_MONTH_FOR_NEW = '2027-01';
     const STORAGE_SESSION_RIF = 'ecopenalver_cloud_rif';
 
-    let tcmmvRate = 68.50;
+    let tcmmvRate = 0;
     let currentUser = null;
     let currentCalendarYear = 2026;
     let selectedMonthsToPay = [];
@@ -1081,32 +1081,89 @@
       }
     }
 
-    async function fetchRemoteRate() {
-      if (!sb) {
-        setCloudStatus(false);
-        updateRateDisplay();
-        return;
-      }
+    // Consulta automática diaria de la tasa oficial Euro BCV (TCMMV-BCV)
+    async function fetchLiveBcvEuroRate() {
+      // Fuente 1: DolarApi Venezuela (Euro Oficial BCV)
       try {
-        const { data, error } = await sb
-          .from('configuracion')
-          .select('valor')
-          .eq('clave', 'tasa_tcmmv_bcv')
-          .maybeSingle();
-
-        if (!error && data && data.valor) {
-          const parsed = parseFloat(data.valor);
-          if (!isNaN(parsed) && parsed > 0) tcmmvRate = parsed;
+        const res = await fetch('https://ve.dolarapi.com/v1/euros/oficial', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const val = parseFloat(data && data.promedio);
+          if (!isNaN(val) && val > 10) return Number(val.toFixed(2));
         }
-        setCloudStatus(true);
-      } catch (e) {
+      } catch (e) {}
+
+      // Fuente 2 (Respaldo): Crom Studio BCV JSON abierto
+      try {
+        const res2 = await fetch('https://datos.cromstudio.com.ve/tasa', { cache: 'no-store' });
+        if (res2.ok) {
+          const data2 = await res2.json();
+          const val2 = parseFloat(data2 && data2.tasas && data2.tasas.EUR);
+          if (!isNaN(val2) && val2 > 10) return Number(val2.toFixed(2));
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    async function fetchRemoteRate() {
+      let storedRate = 0;
+
+      // 1. Leer última tasa guardada en Supabase (carga instantánea)
+      if (sb) {
+        try {
+          const { data, error } = await sb
+            .from('configuracion')
+            .select('valor')
+            .eq('clave', 'tasa_tcmmv_bcv')
+            .maybeSingle();
+
+          if (!error && data && data.valor) {
+            const parsed = parseFloat(data.valor);
+            if (!isNaN(parsed) && parsed > 0) {
+              storedRate = parsed;
+              tcmmvRate = parsed;
+            }
+          }
+          setCloudStatus(true);
+        } catch (e) {
+          setCloudStatus(false);
+        }
+      } else {
         setCloudStatus(false);
       }
-      updateRateDisplay();
+
+      if (tcmmvRate > 0) updateRateDisplay();
+
+      // 2. Consultar automáticamente la tasa oficial Euro BCV del día y sincronizar en Supabase
+      const liveBcv = await fetchLiveBcvEuroRate();
+      if (liveBcv && liveBcv > 0) {
+        tcmmvRate = liveBcv;
+        updateRateDisplay();
+
+        if (sb && Math.abs(liveBcv - storedRate) >= 0.01) {
+          try {
+            await sb
+              .from('configuracion')
+              .upsert({
+                clave: 'tasa_tcmmv_bcv',
+                valor: String(liveBcv),
+                actualizado_en: new Date().toISOString()
+              }, { onConflict: 'clave' });
+          } catch (e) {}
+        }
+      } else if (tcmmvRate <= 0) {
+        updateRateDisplay();
+      }
     }
 
     function updateRateDisplay() {
-      document.getElementById('header-rate-label').textContent = `TCMMV-BCV: ${formatBs(tcmmvRate)}`;
+      const label = document.getElementById('header-rate-label');
+      if (label) {
+        label.textContent = tcmmvRate > 0
+          ? `TCMMV-BCV: ${formatBs(tcmmvRate)}`
+          : 'TCMMV-BCV: Consultando...';
+      }
       buildClassDropdownOptions();
       const selectedCode = document.getElementById('reg-class-code').value;
       if (selectedCode) {
@@ -1130,10 +1187,10 @@
           .on('postgres_changes', { event: '*', schema: 'public', table: 'configuracion' }, (payload) => {
             if (payload.new && payload.new.clave === 'tasa_tcmmv_bcv') {
               const val = parseFloat(payload.new.valor);
-              if (!isNaN(val) && val > 0) {
+              if (!isNaN(val) && val > 0 && Math.abs(val - tcmmvRate) >= 0.01) {
                 tcmmvRate = val;
                 updateRateDisplay();
-                showToast(`Tasa oficial actualizada a ${formatBs(tcmmvRate)}`);
+                showToast(`Tasa oficial BCV actualizada a ${formatBs(tcmmvRate)}`);
               }
             }
           })
