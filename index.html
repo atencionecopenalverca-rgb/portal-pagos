@@ -452,12 +452,8 @@
                   <h2 class="text-base sm:text-lg font-bold text-white">Calendario de Mensualidades</h2>
                   <p class="text-xs text-stone-300 font-light">Toca cualquier mes pendiente o próximo para reportar su transferencia.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button id="year-btn-2026" type="button" onclick="changeCalendarYear(2026)"
-                    class="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 transition cursor-pointer">2026</button>
-                  <button id="year-btn-2027" type="button" onclick="changeCalendarYear(2027)"
-                    class="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-stone-300 hover:bg-white/15 transition cursor-pointer">2027</button>
-                </div>
+                <div id="calendar-year-buttons" class="flex items-center gap-2"></div>
+              </div>
               </div>
 
               <div id="months-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
@@ -638,8 +634,6 @@
                 <select id="filter-year" onchange="applyHistoryFilters()"
                   class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-950/40 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400/60">
                   <option value="all">Todos los años</option>
-                  <option value="2026">Año 2026</option>
-                  <option value="2027">Año 2027</option>
                 </select>
               </div>
               <div>
@@ -982,13 +976,31 @@
     ];
 
     const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const CURRENT_CUTOFF_MONTH = '2026-12';
-    const NEXT_MONTH_FOR_NEW = '2027-01';
     const STORAGE_SESSION_RIF = 'ecopenalver_cloud_rif';
+
+    // Fechas dinámicas calculadas con el reloj real del sistema (sin congelarse en 2026)
+    function getCurrentCutoffMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getNextMonthForNew() {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getSelectableYears() {
+      const curYear = new Date().getFullYear();
+      const startYear = Math.max(2026, curYear - 1);
+      const years = [];
+      for (let y = startYear; y <= curYear + 1; y++) years.push(y);
+      return years;
+    }
 
     let tcmmvRate = 0;
     let currentUser = null;
-    let currentCalendarYear = 2026;
+    let currentCalendarYear = new Date().getFullYear();
     let selectedMonthsToPay = [];
     let selectedFileObj = null;
     let selectedFileMeta = null;
@@ -1226,6 +1238,7 @@
         currentUser.payments = pagosData.map(mapDbPaymentToUi);
         renderDashboard();
         if (!document.getElementById('tab-history').classList.contains('hidden')) {
+          populateYearFilterOptions();
           populateBankFilterOptions();
           applyHistoryFilters();
         }
@@ -1241,7 +1254,7 @@
         phone: row.telefono || '',
         email: row.correo || '',
         password: row.password,
-        startMonth: row.mes_inicio || NEXT_MONTH_FOR_NEW,
+        startMonth: row.mes_inicio || getNextMonthForNew(),
         payments: pagosRows.map(mapDbPaymentToUi)
       };
     }
@@ -1510,7 +1523,7 @@
           telefono: phone,
           correo: email,
           password: password,
-          mes_inicio: isPadronActivation ? existing.mes_inicio : NEXT_MONTH_FOR_NEW
+          mes_inicio: isPadronActivation ? existing.mes_inicio : getNextMonthForNew()
         };
 
         const { data: savedRow, error: saveErr } = await sb
@@ -1557,8 +1570,10 @@
       const todayIso = new Date().toISOString().split('T')[0];
       document.getElementById('pay-date').value = todayIso;
 
-      currentCalendarYear = user.startMonth === NEXT_MONTH_FOR_NEW ? 2027 : 2026;
-      updateYearButtonsUI();
+      const startYear = parseInt(String(user.startMonth || '').split('-')[0], 10);
+      const curYear = new Date().getFullYear();
+      currentCalendarYear = (user.startMonth > getCurrentCutoffMonth() && !isNaN(startYear)) ? startYear : curYear;
+      renderCalendarYearButtons();
       navigateTab('dashboard', true);
     }
 
@@ -1827,6 +1842,7 @@
       if (tabName === 'dashboard') renderDashboard();
       else if (tabName === 'report') renderPayableMonthsSelector();
       else if (tabName === 'history') {
+        populateYearFilterOptions();
         populateBankFilterOptions();
         applyHistoryFilters();
       }
@@ -1845,28 +1861,43 @@
       });
       if (status) return status;
 
-      if (monthKey <= CURRENT_CUTOFF_MONTH) return 'Pendiente';
+      if (monthKey <= getCurrentCutoffMonth()) return 'Pendiente';
       return 'Próximo';
     }
 
     function getOverdueMonths() {
       const list = [];
-      for (let m = 1; m <= 12; m++) {
-        const key = `2026-${String(m).padStart(2, '0')}`;
+      const startStr = currentUser.startMonth || '2026-01';
+      const cutoffStr = getCurrentCutoffMonth();
+      if (startStr > cutoffStr) return list;
+
+      let [y, m] = startStr.split('-').map(n => parseInt(n, 10));
+      const [endY, endM] = cutoffStr.split('-').map(n => parseInt(n, 10));
+      if (isNaN(y) || isNaN(m) || isNaN(endY) || isNaN(endM)) return list;
+
+      let guard = 0;
+      while ((y < endY || (y === endY && m <= endM)) && guard < 120) {
+        const key = `${y}-${String(m).padStart(2, '0')}`;
         if (getMonthStatus(key) === 'Pendiente') list.push(key);
+        m++;
+        if (m > 12) { m = 1; y++; }
+        guard++;
       }
       return list;
     }
 
     function getPayableMonths() {
       const list = [];
-      [2026, 2027].forEach(y => {
+      const curYear = new Date().getFullYear();
+      const startYear = parseInt(String(currentUser.startMonth || '').split('-')[0], 10);
+      const firstYear = (!isNaN(startYear) && startYear >= 2026 && startYear < curYear) ? startYear : Math.min(curYear, 2026);
+      for (let y = firstYear; y <= curYear + 1; y++) {
         for (let m = 1; m <= 12; m++) {
           const key = `${y}-${String(m).padStart(2, '0')}`;
           const st = getMonthStatus(key);
           if (st === 'Pendiente' || st === 'Próximo') list.push({ key, status: st });
         }
-      });
+      }
       return list.slice(0, 12);
     }
 
@@ -1894,8 +1925,8 @@
             <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
             Solvente
           </span>`;
-        descEl.textContent = currentUser.startMonth === NEXT_MONTH_FOR_NEW
-          ? 'Nuevo contribuyente. Tu obligación inicia en Enero 2027.'
+        descEl.textContent = currentUser.startMonth > getCurrentCutoffMonth()
+          ? `Nuevo contribuyente. Tu obligación inicia en ${formatMonthKey(currentUser.startMonth)}.`
           : 'Tus mensualidades de aseo urbano están al día.';
 
         solvText.textContent = 'Tu cuenta se encuentra solvente (0 meses vencidos). Puedes generar tu constancia digital previa para el retiro y estampado de sello húmedo en oficina.';
@@ -1925,13 +1956,29 @@
       renderMonthsGrid();
     }
 
-    function updateYearButtonsUI() {
-      [2026, 2027].forEach(y => {
-        const btn = document.getElementById(`year-btn-${y}`);
+    function renderCalendarYearButtons() {
+      const container = document.getElementById('calendar-year-buttons');
+      if (!container) return;
+      const years = getSelectableYears();
+      if (!years.includes(currentCalendarYear)) years.push(currentCalendarYear);
+      years.sort((a, b) => a - b);
+
+      container.innerHTML = '';
+      years.forEach(y => {
+        const btn = document.createElement('button');
+        btn.id = `year-btn-${y}`;
+        btn.type = 'button';
+        btn.textContent = String(y);
+        btn.onclick = () => changeCalendarYear(y);
         btn.className = currentCalendarYear === y
           ? 'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 transition cursor-pointer'
           : 'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-stone-300 hover:bg-white/15 transition cursor-pointer';
+        container.appendChild(btn);
       });
+    }
+
+    function updateYearButtonsUI() {
+      renderCalendarYearButtons();
     }
 
     function changeCalendarYear(year) {
@@ -2203,6 +2250,25 @@
     function closeConfirmationModal() {
       document.getElementById('confirmation-modal').classList.add('hidden');
       navigateTab('dashboard');
+    }
+
+    function populateYearFilterOptions() {
+      const sel = document.getElementById('filter-year');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const yearSet = new Set(getSelectableYears().map(String));
+      (currentUser.payments || []).forEach(p => {
+        if (p.year) yearSet.add(String(p.year));
+      });
+      const years = [...yearSet].sort();
+      sel.innerHTML = '<option value="all">Todos los años</option>';
+      years.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = `Año ${y}`;
+        sel.appendChild(opt);
+      });
+      if (years.includes(currentVal)) sel.value = currentVal;
     }
 
     function populateBankFilterOptions() {
